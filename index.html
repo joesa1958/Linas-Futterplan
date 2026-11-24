@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#235d4c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Linas Futterplan">
+  <title>Linas Futterplan</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{color-scheme:light;--ink:#172b25;--muted:#596b63;--green:#235d4c;--green-dark:#184a3d;--pale:#eaf4ed;--beige:#f8f7f1;--white:#fff;--line:#dce7df;--amber:#80561d}
+    *[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--beige);color:var(--ink);line-height:1.42}
+    .shell{max-width:650px;margin:auto;padding:0 16px max(35px,env(safe-area-inset-bottom))}
+    .hero{background:linear-gradient(150deg,#23634f,#194b40);color:#fff;margin:0 -16px 20px;padding:calc(20px + env(safe-area-inset-top)) 23px 26px;border-radius:0 0 26px 26px}
+    .eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#d6eddf;display:flex;align-items:center;gap:8px}
+    h1{font-size:30px;letter-spacing:-.9px;line-height:1.13;margin:11px 0 8px}
+    .hero p{margin:0;max-width:440px;color:#deefe5;font-size:15px}
+    .hero .stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+    .stats span{background:#ffffff1f;border:1px solid #ffffff33;padding:7px 10px;border-radius:999px;font-size:13px;font-weight:650}
+    section.card{background:#fff;border:1px solid #e3e9e3;border-radius:19px;padding:19px 17px;margin:0 0 14px;box-shadow:0 4px 16px #233b3010}
+    h2{font-size:18px;letter-spacing:-.25px;margin:0 0 7px} .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+    .segment{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .choice{border:1.5px solid var(--line);background:#fff;border-radius:13px;text-align:left;padding:12px 11px;min-height:76px;color:var(--ink)}
+    .choice b{display:block;font-size:15px} .choice small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    button[aria-pressed="true"]{background:var(--pale);border-color:var(--green);box-shadow:inset 0 0 0 .5px var(--green)}
+    .amounts{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+    .chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:12px 1px;font-size:16px;font-weight:750;min-height:49px}
+    .label{display:block;margin:14px 0 4px;font-size:13px;font-weight:750;color:var(--ink)}
+    .hint{font-size:13px;color:var(--muted);margin:9px 0 0}
+    .inline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .stepper{display:flex;align-items:center;gap:8px}
+    .stepper button{width:45px;height:45px;border:1.5px solid var(--line);background:#fff;color:var(--green);border-radius:12px;font-size:24px;font-weight:650}
+    .stepper input{width:72px;height:45px;text-align:center;border:1.5px solid var(--line);border-radius:12px;font-size:19px;font-weight:750;color:var(--ink);background:#fff}
+    input[type=number]{-moz-appearance:textfield} input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    .mode{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;min-height:42px;cursor:pointer}
+    .mode input{accent-color:var(--green);width:18px;height:18px;flex-shrink:0}
+    .manual{display:flex;align-items:center;gap:12px;margin:12px 0 0;flex-wrap:wrap}
+    .manual input{width:98px;height:44px;border:1.5px solid var(--line);border-radius:11px;font-size:20px;text-align:center;padding:6px}
+    .small{font-size:13px;color:var(--muted)}
+    .result{background:var(--pale);border:1px solid #c9decf;border-radius:19px;padding:19px 17px;margin:3px 0 14px}
+    .result h2{color:var(--green-dark);margin-bottom:3px}
+    .result .summary{margin:0 0 15px;font-size:14px;color:#395e4e}
+    .meals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .meal{background:#fff;border:1px solid #dbe9dd;border-radius:14px;padding:14px 12px;min-width:0}
+    .mealhead{font-size:13px;letter-spacing:.02em;color:var(--green-dark);font-weight:800;margin-bottom:12px}
+    .meal .line{display:flex;justify-content:space-between;align-items:baseline;gap:7px;font-size:13px;margin:6px 0}
+    .meal .line strong{font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .meal .line span{font-size:12px;color:var(--muted)}
+    .kcal{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:13px;margin-top:15px;border-top:1px solid #c8ddcf}
+    .kcal .big{font-size:25px;letter-spacing:-.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--green-dark)}
+    .difference{color:#4d6b58;font-size:12px;text-align:right}
+    .notice{background:#fff7ea;border:1px solid #efd9b7;color:#6c4a1b;padding:12px 13px;border-radius:13px;margin-top:12px;font-size:13px}
+    .quiet{padding:0 3px 24px;font-size:12px;color:var(--muted)}
+    .quiet p{margin:0 0 8px}
+    .action{background:var(--green);border:0;color:white;border-radius:13px;display:block;width:100%;padding:15px;font-weight:750;font-size:15px;margin:15px 0 8px}
+    .toast{margin:5px 0;font-size:13px;color:var(--green-dark);text-align:center;min-height:18px}
+    .visually-hidden{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+    .brand{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+    .logo{width:72px;height:72px;flex-shrink:0;filter:drop-shadow(0 3px 8px #0003)}
+    .wordmark{font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1}
+    .wordmark .w1{display:block;font-size:18px;font-weight:650;color:#d6eddf;letter-spacing:.02em}
+    .wordmark .w2{display:block;font-size:36px;font-weight:800;letter-spacing:-.6px;margin-top:2px}
+    .est{display:inline-block;margin-top:5px;font-size:11px;font-weight:750;color:var(--amber);background:#fff7ea;border:1px solid #efd9b7;border-radius:999px;padding:2px 7px}
+    .store{margin:4px 0 0;font-size:12px;text-align:center}.store.ok{color:var(--green-dark)}.store.warn{color:#6c4a1b}
+    @media(max-width:375px){.logo{width:62px;height:62px}.wordmark .w2{font-size:31px}.shell{padding-left:12px;padding-right:12px}.hero{margin-left:-12px;margin-right:-12px}.meal{padding:12px 9px}.meal .line strong{font-size:18px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="brand">
+        <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><defs> <clipPath id="c"><circle cx="256" cy="256" r="236"/></clipPath> </defs> <circle cx="256" cy="256" r="248" fill="#7A3E1A"/> <circle cx="256" cy="256" r="236" fill="#F7ECDD"/> <g clip-path="url(#c)"> <path d="M200 320 C 186 380 160 440 120 520 L392 520 C 352 440 326 380 312 320 Z" fill="#FFFDF8"/> <path d="M110 520 C 140 470 160 440 176 420 C 172 460 176 490 190 520 Z" fill="#2A2522"/> <path d="M176 420 C 180 450 186 480 200 520 L190 520 C 176 490 172 460 176 420 Z" fill="#B8662C"/> <path d="M178 372 Q256 410 334 372 L338 396 Q256 436 174 396 Z" fill="#4A2A1A"/> <path d="M182 380 Q256 416 330 380" fill="none" stroke="#E9D3B8" stroke-width="2" stroke-dasharray="5 5"/> <circle cx="256" cy="424" r="13" fill="none" stroke="#C9CDD2" stroke-width="5"/> <path d="M178 150 C 135 150 95 190 88 240 C 84 272 100 300 122 296 C 140 292 150 262 168 238 C 180 222 196 200 200 182 Z" fill="#B8662C"/> <path d="M168 170 C 138 178 112 210 106 246 C 104 262 110 278 120 278 C 132 276 140 254 154 234 Z" fill="#9A5222"/> <path d="M334 150 C 377 150 417 190 424 240 C 428 272 412 300 390 296 C 372 292 362 262 344 238 C 332 222 316 200 312 182 Z" fill="#B8662C"/> <path d="M344 170 C 374 178 400 210 406 246 C 408 262 402 278 392 278 C 380 276 372 254 358 234 Z" fill="#9A5222"/> <path d="M256 128 C 326 128 362 178 360 236 C 358 296 322 346 256 358 C 190 346 154 296 152 236 C 150 178 186 128 256 128 Z" fill="#CC7D3E"/> <path d="M250 130 Q257 126 264 131 L274 236 Q258 244 240 236 Z" fill="#FFFDF8"/> <path d="M214 258 C 218 232 242 226 257 230 C 272 226 296 232 300 258 C 308 304 290 348 257 356 C 224 348 206 304 214 258 Z" fill="#FFFDF8"/> <g fill="#D9A27A"> <circle cx="232" cy="300" r="3"/><circle cx="240" cy="314" r="2.5"/><circle cx="226" cy="318" r="2"/> <circle cx="282" cy="300" r="3"/><circle cx="274" cy="316" r="2.5"/><circle cx="288" cy="318" r="2"/> </g> <g> <ellipse cx="218" cy="232" rx="17" ry="17" fill="#3A2216"/> <ellipse cx="218" cy="233" rx="12" ry="12.5" fill="#5A3320"/> <circle cx="218" cy="234" r="7" fill="#140C08"/> <circle cx="223" cy="228" r="4" fill="#FFFFFF"/> <ellipse cx="296" cy="232" rx="17" ry="17" fill="#3A2216"/> <ellipse cx="296" cy="233" rx="12" ry="12.5" fill="#5A3320"/> <circle cx="296" cy="234" r="7" fill="#140C08"/> <circle cx="301" cy="228" r="4" fill="#FFFFFF"/> </g> <path d="M234 278 Q257 266 280 278 Q284 298 257 306 Q230 298 234 278 Z" fill="#1E1A18"/> <ellipse cx="250" cy="279" rx="8" ry="3.5" fill="#5A524E"/> <path d="M257 306 L257 318 M257 318 Q246 330 234 320 M257 318 Q268 330 280 320" fill="none" stroke="#3B2A22" stroke-width="4" stroke-linecap="round"/> </g></svg>
+        <h1 class="wordmark" style="margin:0"><span class="w1">Linas</span><span class="w2">Futterplan</span></h1>
+      </div>
+      <p>Einfach die Nassfuttermenge auswählen. Das Trockenfutter wird passend ergänzt.</p>
+      <div class="stats"><span>8,3 kg Körpergewicht</span><span>ca. 388 kcal als Tagesziel</span></div>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="wet-h">
+        <h2 id="wet-h">1. Nassfutter auswählen</h2>
+        <p class="sub">Die Packungsgrößen sind bereits hinterlegt.</p>
+        <div class="segment" role="group" aria-label="Nassfuttersorte">
+          <button class="choice" type="button" data-food="romeo" aria-pressed="true"><b>ROMEO PREMIUM</b><small>150 g je Schale<br>ca.&nbsp;81&nbsp;kcal/100&nbsp;g</small><span class="est">kcal geschätzt</span></button>
+          <button class="choice" type="button" data-food="mjamjam" aria-pressed="false"><b>MjAMjAM</b><small>200 g je Dose<br>101&nbsp;kcal/100&nbsp;g</small></button>
+        </div>
+        <span class="label" id="portionLabel">Schalen pro Tag</span>
+        <div class="amounts" role="group" aria-labelledby="portionLabel">
+          <button class="chip" type="button" data-portions="0" aria-pressed="false">0</button>
+          <button class="chip" type="button" data-portions="0.5" aria-pressed="false">½</button>
+          <button class="chip" type="button" data-portions="1" aria-pressed="true">1</button>
+          <button class="chip" type="button" data-portions="1.5" aria-pressed="false">1½</button>
+          <button class="chip" type="button" data-portions="2" aria-pressed="false">2</button>
+        </div>
+        <p class="hint" id="wetSummary">1 Schale = 150 g Nassfutter pro Tag</p>
+      </section>
+
+      <section class="card" aria-labelledby="dry-h">
+        <h2 id="dry-h">2. BELCANDO Fresh Duck</h2>
+        <p class="sub">Trockenfutter – automatisch errechnet oder selbst festgelegt.</p>
+        <label class="mode"><input type="radio" name="mode" value="auto" checked> Automatisch ergänzen (in 5-g-Schritten)</label>
+        <label class="mode"><input type="radio" name="mode" value="manual"> Menge selbst bestimmen</label>
+        <div class="manual" id="manualBox" hidden>
+          <label for="dryInput" class="small">Trockenfutter täglich</label>
+          <input id="dryInput" type="number" inputmode="numeric" min="0" max="400" step="1" value="70" aria-label="Trockenfutter in Gramm am Tag"><span>g</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="snack-h">
+        <h2 id="snack-h">3. Quetschi (optional)</h2>
+        <p class="sub">ROMEO Wild Roots, Reich an Innereien (ca. 83 kcal/100 g, geschätzt) – als Snack, nicht als vollwertiger Ersatz.</p>
+        <div class="inline">
+          <div><b>Zusätzliche Menge</b><div class="small">0 bis 80 g pro Tag</div></div>
+          <div class="stepper"><button type="button" id="minus" aria-label="10 Gramm weniger">−</button><label class="visually-hidden" for="snackInput">Quetschi in Gramm</label><input type="number" id="snackInput" inputmode="numeric" min="0" max="80" step="1" value="0"><button type="button" id="plus" aria-label="10 Gramm mehr">+</button></div>
+        </div>
+        <p class="hint">Die Quetschi-Kalorien werden bei der Trockenfutterberechnung berücksichtigt. Andere gewohnte Leckerlis bleiben außerhalb der Rechnung.</p>
+      </section>
+
+      <section class="result" aria-live="polite" aria-labelledby="res-h">
+        <h2 id="res-h">Linas Fütterungsplan</h2>
+        <p class="summary" id="summary">Täglich: 150 g Nassfutter + 70 g Trockenfutter</p>
+        <div class="meals">
+          <div class="meal">
+            <div class="mealhead">☀️ Morgens</div>
+            <div class="line"><span>Nassfutter</span><strong id="morningWet">75 g</strong></div>
+            <div class="line"><span>BELCANDO</span><strong id="morningDry">35 g</strong></div>
+            <div class="line" id="morningSnackLine" hidden><span>Quetschi</span><strong id="morningSnack">0 g</strong></div>
+          </div>
+          <div class="meal">
+            <div class="mealhead">🌙 Abends</div>
+            <div class="line"><span>Nassfutter</span><strong id="eveningWet">75 g</strong></div>
+            <div class="line"><span>BELCANDO</span><strong id="eveningDry">35 g</strong></div>
+            <div class="line" id="eveningSnackLine" hidden><span>Quetschi</span><strong id="eveningSnack">0 g</strong></div>
+          </div>
+        </div>
+        <div class="kcal"><div><div class="small">Gesamt pro Tag</div><div class="big" id="calories">382 kcal</div></div><div class="difference" id="difference">ca. 6 kcal unter dem Ziel</div></div>
+        <div class="notice" id="notice" hidden></div>
+        <button class="action" type="button" id="copy">Fütterungsplan kopieren</button>
+        <div class="toast" id="toast" role="status"></div>
+        <p id="storeState" class="store"></p>
+      </section>
+      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Besonders die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
+    </main>
+  </div>
+  <script>
+  (()=>{
+    const ENERGY={romeo:0.81,mjamjam:1.01,dry:3.72,snack:0.83};
+    const PACK={romeo:150,mjamjam:200};
+    const GOAL=388;
+    const $=id=>document.getElementById(id);
+    const q=(selector)=>Array.from(document.querySelectorAll(selector));
+    let data={food:'romeo',portions:1,mode:'auto',manualDry:70,snack:0};
+    try {const raw=localStorage.getItem('lina-futterplan-v1');if(raw){const read=JSON.parse(raw);if(['romeo','mjamjam'].includes(read.food))data.food=read.food;if([0,.5,1,1.5,2].includes(Number(read.portions)))data.portions=Number(read.portions);if(['auto','manual'].includes(read.mode))data.mode=read.mode;if(Number.isFinite(+read.manualDry))data.manualDry=Math.max(0,Math.min(400,Math.round(+read.manualDry)));if(Number.isFinite(+read.snack))data.snack=Math.max(0,Math.min(80,Math.round(+read.snack)));}}catch(e){}
+    const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(+v)?Math.round(+v):0));
+    const fmt=(v)=>Math.round(v).toLocaleString('de-DE');
+    function save(){try{localStorage.setItem('lina-futterplan-v1',JSON.stringify(data))}catch(e){}}
+    function recalc(){
+      const wet=data.portions*PACK[data.food];
+      const wetCal=wet*ENERGY[data.food];
+      const snackCal=data.snack*ENERGY.snack;
+      const idealDry=(GOAL-wetCal-snackCal)/ENERGY.dry;
+      const dry=data.mode==='auto'?Math.max(0,5*Math.round(idealDry/5)):data.manualDry;
+      const total=wetCal+dry*ENERGY.dry+snackCal;
+      const morningWet=Math.floor(wet/2), eveningWet=wet-morningWet;
+      const morningDry=Math.floor(dry/2), eveningDry=dry-morningDry;
+      const morningSnack=Math.floor(data.snack/2), eveningSnack=data.snack-morningSnack;
+      q('[data-food]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.food===data.food)));
+      q('[data-portions]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.portions)===data.portions)));
+      q('input[name=mode]').forEach(el=>el.checked=el.value===data.mode);
+      $('portionLabel').textContent=(data.food==='romeo'?'Schalen':'Dosen')+' pro Tag';
+      const singular=data.food==='romeo'?'Schale':'Dose';
+      const plural=data.food==='romeo'?'Schalen':'Dosen';
+      const portionName={0:'Keine Packung',.5:'½ '+singular,1:'1 '+singular,1.5:'1½ '+plural,2:'2 '+plural}[data.portions];
+      $('wetSummary').textContent=portionName+' = '+fmt(wet)+' g Nassfutter pro Tag';
+      $('manualBox').hidden=data.mode!=='manual';
+      $('dryInput').value=data.manualDry;
+      $('snackInput').value=data.snack;
+      $('summary').textContent=fmt(wet)+' g '+(data.food==='romeo'?'ROMEO':'MjAMjAM')+' + '+fmt(dry)+' g BELCANDO'+(data.snack?' + '+fmt(data.snack)+' g Quetschi':'')+' pro Tag';
+      $('morningWet').textContent=fmt(morningWet)+' g'; $('eveningWet').textContent=fmt(eveningWet)+' g';
+      $('morningDry').textContent=fmt(morningDry)+' g'; $('eveningDry').textContent=fmt(eveningDry)+' g';
+      $('morningSnack').textContent=fmt(morningSnack)+' g'; $('eveningSnack').textContent=fmt(eveningSnack)+' g';
+      $('morningSnackLine').hidden=data.snack===0; $('eveningSnackLine').hidden=data.snack===0;
+      $('calories').textContent=fmt(total)+' kcal';
+      const diff=Math.round(total-GOAL);
+      $('difference').textContent=Math.abs(diff)<1?'Genau am Tagesziel':('ca. '+fmt(Math.abs(diff))+' kcal '+(diff>0?'über':'unter')+' dem Ziel');
+      const warnings=[];
+      if(idealDry<0)warnings.push('Das Nassfutter und der Quetschi liefern bereits mehr Kalorien als das Tagesziel. Deshalb wird kein zusätzliches Trockenfutter berechnet.');
+      if(snackCal>GOAL*.10)warnings.push('Der Quetschi überschreitet ungefähr 10 % der täglichen Zielkalorien. Bitte nur gelegentlich als Snack verwenden.');
+      if(Math.abs(diff)>20)warnings.push('Die gewählte Ration weicht deutlich von Linas bisheriger Kalorienmenge ab.');
+      $('notice').hidden=warnings.length===0; $('notice').textContent=warnings.join(' ');
+      save();
+      return {wet,dry,total,morningWet,eveningWet,morningDry,eveningDry,morningSnack,eveningSnack};
+    }
+    q('[data-food]').forEach(btn=>btn.addEventListener('click',()=>{data.food=btn.dataset.food;recalc()}));
+    q('[data-portions]').forEach(btn=>btn.addEventListener('click',()=>{data.portions=Number(btn.dataset.portions);recalc()}));
+    q('input[name=mode]').forEach(el=>el.addEventListener('change',()=>{data.mode=el.value;recalc()}));
+    $('dryInput').addEventListener('change',e=>{data.manualDry=clamp(e.target.value,0,400);recalc()});
+    $('dryInput').addEventListener('input',e=>{if(e.target.value!==''){data.manualDry=clamp(e.target.value,0,400);recalc()}});
+    $('snackInput').addEventListener('change',e=>{data.snack=clamp(e.target.value,0,80);recalc()});
+    $('snackInput').addEventListener('input',e=>{if(e.target.value!==''){data.snack=clamp(e.target.value,0,80);recalc()}});
+    const canStore=(()=>{try{localStorage.setItem('lina-test','1');localStorage.removeItem('lina-test');return true}catch(e){return false}})();
+    $('storeState').textContent=canStore?'✓ Deine Auswahl wird auf diesem Gerät gespeichert.':'⚠︎ In dieser Ansicht kann der Browser nichts speichern. Auf der veröffentlichten Seite (Safari bzw. Home-Bildschirm) klappt es.';
+    $('storeState').className=canStore?'store ok':'store warn';
+    $('minus').addEventListener('click',()=>{data.snack=Math.max(0,data.snack-10);recalc()});
+    $('plus').addEventListener('click',()=>{data.snack=Math.min(80,data.snack+10);recalc()});
+    $('copy').addEventListener('click',async()=>{
+      const r=recalc(); const text=`Linas Fütterungsplan\nMorgens: ${r.morningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.morningDry} g BELCANDO${data.snack?', '+r.morningSnack+' g Quetschi':''}\nAbends: ${r.eveningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.eveningDry} g BELCANDO${data.snack?', '+r.eveningSnack+' g Quetschi':''}\nTäglich: ca. ${Math.round(r.total)} kcal (ohne gewohnte Leckerlis)`;
+      try{await navigator.clipboard.writeText(text);$('toast').textContent='Fütterungsplan kopiert.'}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();$('toast').textContent=copied?'Fütterungsplan kopiert.':'Kopieren hier nicht verfügbar – die Mengen stehen oben.'}
+    });
+    recalc();
+  })();
+  </script>
+</body>
+</html>
