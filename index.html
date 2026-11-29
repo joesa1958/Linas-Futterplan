@@ -79,7 +79,7 @@
         <h1 class="wordmark" style="margin:0"><span class="w1">Linas</span><span class="w2">Futterplan</span></h1>
       </div>
       <p>Einfach die Nassfuttermenge auswählen. Das Trockenfutter wird passend ergänzt.</p>
-      <div class="stats"><span>8,3 kg Körpergewicht</span><span>ca. 388 kcal als Tagesziel</span></div>
+      <div class="stats"><span>8,3 kg Körpergewicht</span><span>ca. 385 kcal als Tagesziel</span></div>
     </header>
 
     <main>
@@ -149,7 +149,7 @@
         <div class="toast" id="toast" role="status"></div>
         <p id="storeState" class="store"></p>
       </section>
-      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; BELCANDO Finest Duck rund 394 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Für Finest Duck nennt die Packung keinen kcal-Wert; er ist aus den Fütterungstabellen beider Säcke abgeleitet (normale Aktivität, bei ca. 8,3 kg: Fresh Duck ca. 120 g, Finest Duck ca. 113 g pro Tag, also rund 6 % mehr Energie je Gramm als Fresh Duck). Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
+      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis. Zur Sicherheit wird mit 385 kcal gerechnet.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; BELCANDO Finest Duck rund 394 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Für Finest Duck nennt die Packung keinen kcal-Wert; er ist aus den Fütterungstabellen beider Säcke abgeleitet (normale Aktivität, bei ca. 8,3 kg: Fresh Duck ca. 120 g, Finest Duck ca. 113 g pro Tag, also rund 6 % mehr Energie je Gramm als Fresh Duck). Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
     </main>
   </div>
   <script>
@@ -157,7 +157,7 @@
     const ENERGY={romeo:0.81,mjamjam:1.01,fresh:3.72,fine:3.94,snack:0.83};
     const DRYNAME={fresh:'Fresh Duck',fine:'Finest Duck'};
     const PACK={romeo:150,mjamjam:200};
-    const GOAL=388;
+    const GOAL=385;
     const $=id=>document.getElementById(id);
     const q=(selector)=>Array.from(document.querySelectorAll(selector));
     let data={food:'romeo',portions:1,dryFood:'fresh',mode:'auto',manualDry:70,snack:0};
@@ -171,7 +171,7 @@
       const snackCal=data.snack*ENERGY.snack;
       const dryEnergy=ENERGY[data.dryFood];
       const idealDry=(GOAL-wetCal-snackCal)/dryEnergy;
-      const dry=data.mode==='auto'?Math.max(0,Math.round(idealDry)):data.manualDry;
+      const dry=data.mode==='auto'?Math.max(0,Math.floor(idealDry)):data.manualDry;
       const total=wetCal+dry*dryEnergy+snackCal;
       const morningWet=Math.floor(wet/2), eveningWet=wet-morningWet;
       const morningDry=Math.floor(dry/2), eveningDry=dry-morningDry;
