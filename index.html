@@ -76,7 +76,15 @@
     .hlist .d{flex:1;color:var(--muted);white-space:nowrap} .hlist .w{font-weight:750;min-width:58px;text-align:right} .hlist .t{min-width:72px;text-align:right;font-size:12px}
     .hlist .up{color:#9a4a1a} .hlist .dn{color:var(--green)} .hlist .ok{color:var(--muted)}
     .hlist button{border:0;background:none;color:#a0aaa5;font-size:18px;width:32px;height:32px;padding:0}
-.mh{font-size:15px;margin:16px 0 4px}.mt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.mt th,.mt td{padding:6px 4px;border-bottom:1px solid #eef2ee;text-align:right}.mt th:first-child,.mt td:first-child{text-align:left;color:var(--muted);font-weight:600}
+.mh{font-size:15px;margin:16px 0 4px}
+    .addbtn{border:1.5px dashed #b9cdbf;background:#fff;color:var(--green-dark);border-radius:11px;padding:9px 12px;font-weight:700;font-size:13px;margin-top:10px;width:100%}
+    .editor{background:var(--pale);border:1px solid #c9decf;border-radius:13px;padding:12px;margin-top:10px}
+    .editor .row{display:flex;gap:8px;flex-wrap:wrap}.editor label{display:flex;flex-direction:column;font-size:12px;font-weight:700;color:var(--muted);gap:3px;flex:1;min-width:90px}
+    .editor input{height:42px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;padding:0 8px;background:#fff;color:var(--ink);width:100%;font-family:inherit}
+    .editor .btns{display:flex;gap:8px;margin-top:10px}.editor .btns button{flex:1;height:42px;border-radius:10px;font-weight:750;font-size:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+    .editor .btns .save{background:var(--green);border-color:var(--green);color:#fff}.editor .btns .del{color:#9a3a1a}
+    .editor .err{color:#9a3a1a;font-size:12px;margin:6px 0 0;min-height:0}
+    .hlist li,.mt tr.r{cursor:pointer}.mt tr.r:active,.hlist li:active{background:#f3f7f3}.mt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.mt th,.mt td{padding:6px 4px;border-bottom:1px solid #eef2ee;text-align:right}.mt th:first-child,.mt td:first-child{text-align:left;color:var(--muted);font-weight:600}
     .trend{font-size:13px;margin:8px 0 0;color:var(--ink)}
     @media(max-width:375px){.logo{width:62px;height:62px}.wordmark .w2{font-size:31px}.shell{padding-left:12px;padding-right:12px}.hero{margin-left:-12px;margin-right:-12px}.meal{padding:12px 9px}.meal .line strong{font-size:18px}}
   </style>
@@ -105,10 +113,24 @@
         <div class="history" id="history" hidden>
           <div id="chart"></div>
           <p class="trend" id="trend"></p>
+          <button type="button" class="addbtn" id="wAdd">＋ Gewicht nachtragen</button>
+          <div class="editor" id="wEdit" hidden>
+            <div class="row"><label>Datum<input type="date" id="weDate"></label><label>Gewicht (kg)<input type="text" inputmode="decimal" id="weKg" autocomplete="off"></label></div>
+            <p class="err" id="weErr"></p>
+            <div class="btns"><button type="button" class="save" id="weSave">Speichern</button><button type="button" id="weCancel">Abbrechen</button><button type="button" class="del" id="weDel">Löschen</button></div>
+          </div>
           <ul class="hlist" id="hlist"></ul>
+          <p class="hint">Eintrag antippen zum Ändern, × zum Löschen. Gewichtsänderungen oben werden automatisch mit dem heutigen Datum eingetragen (ein Eintrag pro Tag).</p>
           <h3 class="mh">Maße</h3>
+          <button type="button" class="addbtn" id="mAdd">＋ Maße eintragen</button>
+          <div class="editor" id="mEdit" hidden>
+            <div class="row"><label>Datum<input type="date" id="meDate"></label></div>
+            <div class="row" style="margin-top:8px"><label>Hals (cm)<input type="text" inputmode="decimal" id="meHals" autocomplete="off"></label><label>Brust (cm)<input type="text" inputmode="decimal" id="meBrust" autocomplete="off"></label><label>Rücken (cm)<input type="text" inputmode="decimal" id="meRuecken" autocomplete="off"></label></div>
+            <p class="err" id="meErr"></p>
+            <div class="btns"><button type="button" class="save" id="meSave">Speichern</button><button type="button" id="meCancel">Abbrechen</button><button type="button" class="del" id="meDel">Löschen</button></div>
+          </div>
           <div id="masse"></div>
-          <p class="hint">Jede Gewichtsänderung wird automatisch mit dem heutigen Datum eingetragen (ein Eintrag pro Tag, der letzte zählt). Falsche Einträge mit × löschen.</p>
+          <p class="hint">Zeile antippen zum Ändern oder Löschen. Leere Felder bleiben leer. Am 14.05.23 notiert: 33/35 cm (ohne Angabe, welches Maß).</p>
         </div>
       </section>
 
@@ -221,7 +243,8 @@
         li.querySelector('.d').textContent=dlabel(e.d,1)+e.d.slice(2,4)+(ch===null?'':'  ('+(ch>0?'+':ch<0?'−':'±')+fmt(Math.abs(ch))+' g)');
         const t=li.querySelector('.t');t.textContent=dg===0?'am Ziel':(dg>0?'+':'−')+fmt(Math.abs(dg))+' g';t.className='t '+(dg>0?'up':dg<0?'dn':'ok');
         li.querySelector('.w').textContent=kg(e.w)+' kg';
-        li.querySelector('button').addEventListener('click',()=>{hist=hist.filter(x=>x.d!==e.d);saveHist();renderHist()});
+        li.querySelector('button').addEventListener('click',ev=>{ev.stopPropagation();hist=hist.filter(x=>x.d!==e.d);saveHist();closeW();renderHist()});
+        li.addEventListener('click',()=>openW(e));
         $('hlist').append(li)});
       if(!hist.length){$('chart').innerHTML='';$('trend').textContent='Noch keine Einträge. Sobald du oben ein Gewicht einträgst, erscheint es hier.';return}
       const W=320,H=150,pl=34,pr=8,pt=10,pb=22;
@@ -240,10 +263,45 @@
       if(n>1){const first=hist[0],days=Math.round((new Date(last.d)-new Date(first.d))/864e5),ch=Math.round((last.w-first.w)*1000);tr+=' Seit '+dlabel(first.d)+' ('+days+' Tage): '+(ch===0?'unverändert':(ch>0?'+':'−')+fmt(Math.abs(ch))+' g')+'.'}
       $('trend').textContent=tr;
     }
-    (()=>{const dates=[...new Set(MASSE.flatMap(m=>m[1].map(v=>v[0])))].sort();
-      let h='<table class="mt"><tr><th></th>'+MASSE.map(m=>'<th>'+m[0]+'</th>').join('')+'</tr>';
-      dates.forEach(d=>{h+='<tr><td>'+dlabel(d,1)+d.slice(2,4)+'</td>'+MASSE.map(([,vals])=>{const v=vals.find(x=>x[0]===d);return '<td>'+(v?v[1]+' cm':'–')+'</td>'}).join('')+'</tr>'});
-      $('masse').innerHTML=h+'</table><p class="hint">Am 14.05.23 notiert: 33/35 cm (ohne Angabe, welches Maß).</p>'})();
+    // Gewicht bearbeiten / nachtragen
+    let wOrig=null;
+    function openW(e){wOrig=e?e.d:null;$('weDate').value=e?e.d:today();$('weKg').value=e?kg(e.w):kg(data.weight);$('weErr').textContent='';$('weDel').hidden=!e;$('wEdit').hidden=false;$('wAdd').hidden=true;$('wEdit').scrollIntoView({block:'nearest',behavior:'smooth'})}
+    function closeW(){$('wEdit').hidden=true;$('wAdd').hidden=false;wOrig=null}
+    $('wAdd').addEventListener('click',()=>openW(null));
+    $('weCancel').addEventListener('click',closeW);
+    $('weDel').addEventListener('click',()=>{hist=hist.filter(x=>x.d!==wOrig);saveHist();closeW();renderHist()});
+    $('weSave').addEventListener('click',()=>{const d=$('weDate').value,raw=parseFloat(String($('weKg').value).replace(',','.'));
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('weErr').textContent='Bitte ein Datum wählen.';return}
+      if(d>today()){$('weErr').textContent='Das Datum liegt in der Zukunft.';return}
+      if(!Number.isFinite(raw)||raw<W_MIN||raw>W_MAX){$('weErr').textContent='Bitte ein Gewicht zwischen 4 und 15 kg eingeben.';return}
+      hist=hist.filter(x=>x.d!==wOrig&&x.d!==d);hist.push({d,w:Math.round(raw*10)/10});hist.sort((a,b)=>a.d<b.d?-1:1);saveHist();closeW();renderHist()});
+    // Maße
+    const MKEY='lina-futterplan-masse', MF=[['hals','Hals'],['brust','Brust'],['ruecken','Rücken']];
+    let masse=[];
+    const cm=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)&&n>0&&n<200?Math.round(n*10)/10:null};
+    try{const m=JSON.parse(localStorage.getItem(MKEY)||'null');if(Array.isArray(m))masse=m.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)).map(e=>({d:e.d,hals:cm(e.hals),brust:cm(e.brust),ruecken:cm(e.ruecken)}));}catch(e){}
+    try{if(!localStorage.getItem(MKEY+'-import1')){const keys={Halsumfang:'hals',Brustumfang:'brust','Rückenlänge':'ruecken'};MASSE.forEach(([name,vals])=>vals.forEach(([d,v])=>{let e=masse.find(x=>x.d===d);if(!e){e={d,hals:null,brust:null,ruecken:null};masse.push(e)}if(e[keys[name]]==null)e[keys[name]]=v}));localStorage.setItem(MKEY+'-import1','1')}}catch(e){}
+    function saveMasse(){masse.sort((a,b)=>a.d<b.d?-1:1);try{localStorage.setItem(MKEY,JSON.stringify(masse))}catch(e){}}
+    saveMasse();
+    const cmFmt=v=>v==null?'–':v.toLocaleString('de-DE')+' cm';
+    function renderMasse(){
+      const t=document.createElement('table');t.className='mt';t.innerHTML='<tr><th></th>'+MF.map(f=>'<th>'+f[1]+'</th>').join('')+'</tr>';
+      masse.forEach(e=>{const tr=document.createElement('tr');tr.className='r';tr.innerHTML='<td>'+dlabel(e.d,1)+e.d.slice(2,4)+'</td>'+MF.map(f=>'<td>'+cmFmt(e[f[0]])+'</td>').join('');tr.addEventListener('click',()=>openM(e));t.append(tr)});
+      $('masse').innerHTML='';if(masse.length)$('masse').append(t);
+    }
+    let mOrig=null;
+    function openM(e){mOrig=e?e.d:null;$('meDate').value=e?e.d:today();MF.forEach(([k])=>{const el=$('me'+k[0].toUpperCase()+k.slice(1));el.value=e&&e[k]!=null?e[k].toLocaleString('de-DE'):''});$('meErr').textContent='';$('meDel').hidden=!e;$('mEdit').hidden=false;$('mAdd').hidden=true;$('mEdit').scrollIntoView({block:'nearest',behavior:'smooth'})}
+    function closeM(){$('mEdit').hidden=true;$('mAdd').hidden=false;mOrig=null}
+    $('mAdd').addEventListener('click',()=>openM(null));
+    $('meCancel').addEventListener('click',closeM);
+    $('meDel').addEventListener('click',()=>{masse=masse.filter(x=>x.d!==mOrig);saveMasse();closeM();renderMasse()});
+    $('meSave').addEventListener('click',()=>{const d=$('meDate').value;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$('meErr').textContent='Bitte ein Datum wählen.';return}
+      const e={d};let any=false,bad=false;MF.forEach(([k])=>{const raw=$('me'+k[0].toUpperCase()+k.slice(1)).value.trim();e[k]=raw?cm(raw):null;if(raw&&e[k]==null)bad=true;if(e[k]!=null)any=true});
+      if(bad){$('meErr').textContent='Bitte nur Zahlen in cm eingeben.';return}
+      if(!any){$('meErr').textContent='Bitte mindestens ein Maß eintragen.';return}
+      masse=masse.filter(x=>x.d!==mOrig&&x.d!==d);masse.push(e);saveMasse();closeM();renderMasse()});
+    renderMasse();
     $('histBtn').addEventListener('click',()=>{$('history').hidden=!$('history').hidden;$('histBtn').setAttribute('aria-expanded',String(!$('history').hidden));renderHist()});
     function save(){try{localStorage.setItem('lina-futterplan-v1',JSON.stringify(data))}catch(e){}}
     function recalc(){
