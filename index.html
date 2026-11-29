@@ -79,13 +79,13 @@
         <h1 class="wordmark" style="margin:0"><span class="w1">Linas</span><span class="w2">Futterplan</span></h1>
       </div>
       <p>Einfach die Nassfuttermenge auswählen. Das Trockenfutter wird passend ergänzt.</p>
-      <div class="stats"><span id="heroWeight">8,3 kg Körpergewicht</span><span id="heroGoal">ca. 385 kcal als Tagesziel</span></div>
+      <div class="stats"><span id="heroWeight">8,3 kg Körpergewicht</span><span>Ziel 8,2 kg</span><span id="heroGoal">ca. 385 kcal als Tagesziel</span></div>
     </header>
 
     <main>
       <section class="card" aria-labelledby="weight-h">
         <h2 id="weight-h">Linas Körpergewicht</h2>
-        <p class="sub">Nach dem Wiegen hier eintragen – das Tagesziel passt sich automatisch an.</p>
+        <p class="sub">Nach dem Wiegen hier eintragen. Zielgewicht ist 8,2 kg: Liegt Lina darüber, gibt es weniger Kalorien, liegt sie darunter, etwas mehr.</p>
         <div class="inline">
           <div><b>Gewicht</b><div class="small">in kg, auf 0,1 kg genau</div></div>
           <div class="stepper"><button type="button" id="wMinus" aria-label="0,1 Kilogramm weniger">−</button><label class="visually-hidden" for="weightInput">Körpergewicht in Kilogramm</label><input type="text" id="weightInput" inputmode="decimal" autocomplete="off" value="8,3"><button type="button" id="wPlus" aria-label="0,1 Kilogramm mehr">+</button></div>
@@ -159,7 +159,7 @@
         <div class="toast" id="toast" role="status"></div>
         <p id="storeState" class="store"></p>
       </section>
-      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration bei 8,3 kg: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis. Zur Sicherheit wird mit 385 kcal gerechnet. Bei einem anderen Gewicht wird dieses Ziel nach dem Stoffwechselgewicht (kg hoch 0,75) umgerechnet, wie es für Hunde üblich ist – ein Kilo mehr bedeutet also etwas weniger als 12 % mehr Kalorien.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; BELCANDO Finest Duck rund 394 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Für Finest Duck nennt die Packung keinen kcal-Wert; er ist aus den Fütterungstabellen beider Säcke abgeleitet (normale Aktivität, bei ca. 8,3 kg: Fresh Duck ca. 120 g, Finest Duck ca. 113 g pro Tag, also rund 6 % mehr Energie je Gramm als Fresh Duck). Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
+      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration bei 8,3 kg: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis. Zur Sicherheit wird mit 385 kcal gerechnet. Diese 385 kcal gelten beim Zielgewicht von 8,2 kg. Für je 100 g über dem Zielgewicht sinkt das Tagesziel um 2 % (rund 8 kcal), höchstens um 20 %. Für je 100 g darunter steigt es um 2 %, höchstens um 10 %.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; BELCANDO Finest Duck rund 394 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Für Finest Duck nennt die Packung keinen kcal-Wert; er ist aus den Fütterungstabellen beider Säcke abgeleitet (normale Aktivität, bei ca. 8,3 kg: Fresh Duck ca. 120 g, Finest Duck ca. 113 g pro Tag, also rund 6 % mehr Energie je Gramm als Fresh Duck). Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
     </main>
   </div>
   <script>
@@ -167,14 +167,16 @@
     const ENERGY={romeo:0.81,mjamjam:1.01,fresh:3.72,fine:3.94,snack:0.83};
     const DRYNAME={fresh:'Fresh Duck',fine:'Finest Duck'};
     const PACK={romeo:150,mjamjam:200};
-    const BASE_GOAL=385, BASE_WEIGHT=8.3, W_MIN=4, W_MAX=15;
+    // Gewichtssteuerung: 385 kcal beim Zielgewicht 8,2 kg; je 100 g darüber 2 % weniger (höchstens −20 %), je 100 g darunter 2 % mehr (höchstens +10 %).
+    const BASE_GOAL=385, TARGET_WEIGHT=8.2, STEP_PCT=2, MAX_DOWN=20, MAX_UP=10, W_MIN=4, W_MAX=15;
     let GOAL=BASE_GOAL;
-    const goalFor=w=>Math.round(BASE_GOAL*Math.pow(w/BASE_WEIGHT,0.75));
+    const pctFor=w=>{const steps=Math.round((w-TARGET_WEIGHT)*10);return Math.max(-MAX_UP,Math.min(MAX_DOWN,steps*STEP_PCT))};
+    const goalFor=w=>Math.round(BASE_GOAL*(1-pctFor(w)/100));
     const kg=w=>w.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
     const parseKg=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?Math.round(Math.min(W_MAX,Math.max(W_MIN,n))*10)/10:null};
     const $=id=>document.getElementById(id);
     const q=(selector)=>Array.from(document.querySelectorAll(selector));
-    let data={food:'romeo',portions:1,dryFood:'fresh',mode:'auto',manualDry:70,snack:0,weight:BASE_WEIGHT};
+    let data={food:'romeo',portions:1,dryFood:'fresh',mode:'auto',manualDry:70,snack:0,weight:8.3};
     try {const raw=localStorage.getItem('lina-futterplan-v1');if(raw){const read=JSON.parse(raw);if(['romeo','mjamjam'].includes(read.food))data.food=read.food;if([0,.5,1,1.5,2].includes(Number(read.portions)))data.portions=Number(read.portions);if(['fresh','fine'].includes(read.dryFood))data.dryFood=read.dryFood;if(['auto','manual'].includes(read.mode))data.mode=read.mode;if(Number.isFinite(+read.manualDry))data.manualDry=Math.max(0,Math.min(400,Math.round(+read.manualDry)));if(Number.isFinite(+read.snack))data.snack=Math.max(0,Math.min(80,Math.round(+read.snack)));const w=parseKg(read.weight);if(w!==null)data.weight=w;}}catch(e){}
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(+v)?Math.round(+v):0));
     const fmt=(v)=>Math.round(v).toLocaleString('de-DE');
@@ -183,7 +185,8 @@
       GOAL=goalFor(data.weight);
       $('heroWeight').textContent=kg(data.weight)+' kg Körpergewicht';
       $('heroGoal').textContent='ca. '+fmt(GOAL)+' kcal als Tagesziel';
-      $('goalHint').textContent='Tagesziel bei '+kg(data.weight)+' kg: '+fmt(GOAL)+' kcal'+(data.weight===BASE_WEIGHT?'':' (bei 8,3 kg: 385 kcal)');
+      const pct=pctFor(data.weight), dg=Math.round((data.weight-TARGET_WEIGHT)*1000);
+      $('goalHint').textContent='Tagesziel bei '+kg(data.weight)+' kg: '+fmt(GOAL)+' kcal – '+(dg===0?'genau Zielgewicht, Grundmenge 385 kcal.':(fmt(Math.abs(dg))+' g '+(dg>0?'über':'unter')+' dem Zielgewicht, daher '+fmt(Math.abs(pct))+' % '+(dg>0?'weniger':'mehr')+' als 385 kcal'+((pct===MAX_DOWN&&dg>0)||(pct===-MAX_UP&&dg<0)?' (Höchstgrenze)':'')+'.'));
       if(document.activeElement!==$('weightInput'))$('weightInput').value=kg(data.weight);
       const wet=data.portions*PACK[data.food];
       const wetCal=wet*ENERGY[data.food];
