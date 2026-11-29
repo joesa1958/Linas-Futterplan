@@ -68,6 +68,15 @@
     .wordmark .w2{display:block;font-size:36px;font-weight:800;letter-spacing:-.6px;margin-top:2px}
     .est{display:inline-block;margin-top:5px;font-size:11px;font-weight:750;color:var(--amber);background:#fff7ea;border:1px solid #efd9b7;border-radius:999px;padding:2px 7px}
     .store{margin:4px 0 0;font-size:12px;text-align:center}.store.ok{color:var(--green-dark)}.store.warn{color:#6c4a1b}
+    .histbtn{margin-top:12px;width:100%;border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:12px;padding:11px;font-weight:750;font-size:14px}
+    .history{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+    .history svg{width:100%;height:auto;display:block}
+    .hlist{list-style:none;margin:10px 0 0;padding:0}
+    .hlist li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef2ee;font-size:14px;font-variant-numeric:tabular-nums}
+    .hlist .d{flex:1;color:var(--muted);white-space:nowrap} .hlist .w{font-weight:750;min-width:58px;text-align:right} .hlist .t{min-width:72px;text-align:right;font-size:12px}
+    .hlist .up{color:#9a4a1a} .hlist .dn{color:var(--green)} .hlist .ok{color:var(--muted)}
+    .hlist button{border:0;background:none;color:#a0aaa5;font-size:18px;width:32px;height:32px;padding:0}
+    .trend{font-size:13px;margin:8px 0 0;color:var(--ink)}
     @media(max-width:375px){.logo{width:62px;height:62px}.wordmark .w2{font-size:31px}.shell{padding-left:12px;padding-right:12px}.hero{margin-left:-12px;margin-right:-12px}.meal{padding:12px 9px}.meal .line strong{font-size:18px}}
   </style>
 </head>
@@ -91,6 +100,13 @@
           <div class="stepper"><button type="button" id="wMinus" aria-label="0,1 Kilogramm weniger">−</button><label class="visually-hidden" for="weightInput">Körpergewicht in Kilogramm</label><input type="text" id="weightInput" inputmode="decimal" autocomplete="off" value="8,3"><button type="button" id="wPlus" aria-label="0,1 Kilogramm mehr">+</button></div>
         </div>
         <p class="hint" id="goalHint">Tagesziel: 385 kcal</p>
+        <button type="button" class="histbtn" id="histBtn" aria-expanded="false" aria-controls="history">📈 Gewichtsverlauf anzeigen</button>
+        <div class="history" id="history" hidden>
+          <div id="chart"></div>
+          <p class="trend" id="trend"></p>
+          <ul class="hlist" id="hlist"></ul>
+          <p class="hint">Jede Gewichtsänderung wird automatisch mit dem heutigen Datum eingetragen (ein Eintrag pro Tag, der letzte zählt). Falsche Einträge mit × löschen.</p>
+        </div>
       </section>
 
       <section class="card" aria-labelledby="wet-h">
@@ -180,6 +196,45 @@
     try {const raw=localStorage.getItem('lina-futterplan-v1');if(raw){const read=JSON.parse(raw);if(['romeo','mjamjam'].includes(read.food))data.food=read.food;if([0,.5,1,1.5,2].includes(Number(read.portions)))data.portions=Number(read.portions);if(['fresh','fine'].includes(read.dryFood))data.dryFood=read.dryFood;if(['auto','manual'].includes(read.mode))data.mode=read.mode;if(Number.isFinite(+read.manualDry))data.manualDry=Math.max(0,Math.min(400,Math.round(+read.manualDry)));if(Number.isFinite(+read.snack))data.snack=Math.max(0,Math.min(80,Math.round(+read.snack)));const w=parseKg(read.weight);if(w!==null)data.weight=w;}}catch(e){}
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(+v)?Math.round(+v):0));
     const fmt=(v)=>Math.round(v).toLocaleString('de-DE');
+    const HKEY='lina-futterplan-gewicht';
+    let hist=[];
+    try{const h=JSON.parse(localStorage.getItem(HKEY)||'[]');if(Array.isArray(h))hist=h.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)&&parseKg(e.w)!==null).map(e=>({d:e.d,w:parseKg(e.w)}));}catch(e){}
+    const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+    const dlabel=(d,short)=>{const [y,m,dd]=d.split('-');return short?dd+'.'+m+'.':dd+'.'+m+'.'+y};
+    function saveHist(){try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(e){}}
+    let logTimer=null;
+    function logWeight(){clearTimeout(logTimer);logTimer=setTimeout(()=>{const d=today();hist=hist.filter(e=>e.d!==d);hist.push({d,w:data.weight});hist.sort((a,b)=>a.d<b.d?-1:1);saveHist();renderHist()},1200)}
+    function renderHist(){
+      $('histBtn').textContent=($('history').hidden?'📈 Gewichtsverlauf anzeigen':'Gewichtsverlauf ausblenden')+(hist.length?' ('+hist.length+')':'');
+      if($('history').hidden)return;
+      const list=hist.slice().reverse();
+      $('hlist').innerHTML='';
+      list.forEach((e,i)=>{const li=document.createElement('li');const dg=Math.round((e.w-TARGET_WEIGHT)*1000);const prev=list[i+1];
+        const ch=prev?Math.round((e.w-prev.w)*1000):null;
+        li.innerHTML='<span class="d"></span><span class="t"></span><span class="w"></span><button type="button" aria-label="Eintrag löschen">×</button>';
+        li.querySelector('.d').textContent=dlabel(e.d,1)+e.d.slice(2,4)+(ch===null?'':'  ('+(ch>0?'+':ch<0?'−':'±')+fmt(Math.abs(ch))+' g)');
+        const t=li.querySelector('.t');t.textContent=dg===0?'am Ziel':(dg>0?'+':'−')+fmt(Math.abs(dg))+' g';t.className='t '+(dg>0?'up':dg<0?'dn':'ok');
+        li.querySelector('.w').textContent=kg(e.w)+' kg';
+        li.querySelector('button').addEventListener('click',()=>{hist=hist.filter(x=>x.d!==e.d);saveHist();renderHist()});
+        $('hlist').append(li)});
+      if(!hist.length){$('chart').innerHTML='';$('trend').textContent='Noch keine Einträge. Sobald du oben ein Gewicht einträgst, erscheint es hier.';return}
+      const W=320,H=150,pl=34,pr=8,pt=10,pb=22;
+      const ws=hist.map(e=>e.w).concat([TARGET_WEIGHT]);let lo=Math.min(...ws)-.1,hi=Math.max(...ws)+.1;if(hi-lo<.6){const m=(hi+lo)/2;lo=m-.3;hi=m+.3}
+      const n=hist.length,x=i=>n===1?(pl+W-pr)/2:pl+i*(W-pl-pr)/(n-1),y=w=>pt+(hi-w)*(H-pt-pb)/(hi-lo);
+      let g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gewichtskurve mit Zielgewicht 8,2 kg">';
+      [lo+.05,(lo+hi)/2,hi-.05].forEach(v=>{v=Math.round(v*10)/10;g+='<text x="'+(pl-5)+'" y="'+(y(v)+4)+'" font-size="10" text-anchor="end" fill="#596b63">'+kg(v)+'</text><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#eef2ee"/>'});
+      g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(TARGET_WEIGHT)+'" y2="'+y(TARGET_WEIGHT)+'" stroke="#235d4c" stroke-dasharray="5 4" stroke-width="1.5"/><text x="'+(W-pr)+'" y="'+(y(TARGET_WEIGHT)-4)+'" font-size="10" text-anchor="end" fill="#235d4c">Ziel 8,2</text>';
+      if(n>1)g+='<polyline fill="none" stroke="#80561d" stroke-width="2" points="'+hist.map((e,i)=>x(i)+','+y(e.w)).join(' ')+'"/>';
+      hist.forEach((e,i)=>{g+='<circle cx="'+x(i)+'" cy="'+y(e.w)+'" r="3.5" fill="#80561d"/>'});
+      g+='<text x="'+x(0)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(n===1?'middle':'start')+'" fill="#596b63">'+dlabel(hist[0].d,1)+'</text>';
+      if(n>1)g+='<text x="'+x(n-1)+'" y="'+(H-6)+'" font-size="10" text-anchor="end" fill="#596b63">'+dlabel(hist[n-1].d,1)+'</text>';
+      $('chart').innerHTML=g+'</svg>';
+      const last=hist[n-1],dg=Math.round((last.w-TARGET_WEIGHT)*1000);
+      let tr='Zuletzt '+kg(last.w)+' kg am '+dlabel(last.d)+': '+(dg===0?'genau am Zielgewicht.':fmt(Math.abs(dg))+' g '+(dg>0?'über':'unter')+' dem Ziel.');
+      if(n>1){const first=hist[0],days=Math.round((new Date(last.d)-new Date(first.d))/864e5),ch=Math.round((last.w-first.w)*1000);tr+=' Seit '+dlabel(first.d)+' ('+days+' Tage): '+(ch===0?'unverändert':(ch>0?'+':'−')+fmt(Math.abs(ch))+' g')+'.'}
+      $('trend').textContent=tr;
+    }
+    $('histBtn').addEventListener('click',()=>{$('history').hidden=!$('history').hidden;$('histBtn').setAttribute('aria-expanded',String(!$('history').hidden));renderHist()});
     function save(){try{localStorage.setItem('lina-futterplan-v1',JSON.stringify(data))}catch(e){}}
     function recalc(){
       GOAL=goalFor(data.weight);
@@ -240,17 +295,17 @@
     $('storeState').textContent=canStore?'✓ Deine Auswahl wird auf diesem Gerät gespeichert.':'⚠︎ In dieser Ansicht kann der Browser nichts speichern. Auf der veröffentlichten Seite (Safari bzw. Home-Bildschirm) klappt es.';
     $('storeState').className=canStore?'store ok':'store warn';
     $('weightInput').addEventListener('input',e=>{const w=parseKg(e.target.value);if(w!==null&&w>=W_MIN&&String(e.target.value).trim().length>0&&parseFloat(String(e.target.value).replace(',','.'))>=W_MIN){data.weight=w;recalc()}});
-    $('weightInput').addEventListener('change',e=>{const w=parseKg(e.target.value);if(w!==null)data.weight=w;e.target.value=kg(data.weight);recalc()});
+    $('weightInput').addEventListener('change',e=>{const w=parseKg(e.target.value);if(w!==null)data.weight=w;e.target.value=kg(data.weight);recalc();logWeight()});
     $('weightInput').addEventListener('blur',e=>{e.target.value=kg(data.weight)});
-    $('wMinus').addEventListener('click',()=>{data.weight=Math.max(W_MIN,Math.round(data.weight*10-1)/10);recalc()});
-    $('wPlus').addEventListener('click',()=>{data.weight=Math.min(W_MAX,Math.round(data.weight*10+1)/10);recalc()});
+    $('wMinus').addEventListener('click',()=>{data.weight=Math.max(W_MIN,Math.round(data.weight*10-1)/10);recalc();logWeight()});
+    $('wPlus').addEventListener('click',()=>{data.weight=Math.min(W_MAX,Math.round(data.weight*10+1)/10);recalc();logWeight()});
     $('minus').addEventListener('click',()=>{data.snack=Math.max(0,data.snack-10);recalc()});
     $('plus').addEventListener('click',()=>{data.snack=Math.min(80,data.snack+10);recalc()});
     $('copy').addEventListener('click',async()=>{
       const r=recalc(); const text=`Linas Fütterungsplan\nMorgens: ${r.morningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.morningDry} g ${r.nameA}${data.snack?', '+r.morningSnack+' g Quetschi':''}\nAbends: ${r.eveningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.eveningDry} g ${r.nameA}${data.snack?', '+r.eveningSnack+' g Quetschi':''}\nTäglich: ca. ${Math.round(r.total)} kcal bei ${kg(data.weight)} kg (ohne gewohnte Leckerlis)`;
       try{await navigator.clipboard.writeText(text);$('toast').textContent='Fütterungsplan kopiert.'}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();$('toast').textContent=copied?'Fütterungsplan kopiert.':'Kopieren hier nicht verfügbar – die Mengen stehen oben.'}
     });
-    recalc();
+    recalc();renderHist();
     if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
   })();
   </script>
