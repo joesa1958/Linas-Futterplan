@@ -106,7 +106,7 @@
         <p class="sub">Sorte wählen – die Menge wird automatisch errechnet oder selbst festgelegt.</p>
         <div class="segment dry" role="group" aria-label="Trockenfuttersorte">
           <button class="choice" type="button" data-dry="fresh" aria-pressed="true"><b>Fresh Duck</b><small>&nbsp;<br>372&nbsp;kcal/100&nbsp;g</small></button>
-          <button class="choice" type="button" data-dry="fine" aria-pressed="false"><b>Finest Duck</b><small>Mini Adult XS–M<br>ca.&nbsp;378&nbsp;kcal/100&nbsp;g</small><span class="est">kcal berechnet</span></button>
+          <button class="choice" type="button" data-dry="fine" aria-pressed="false"><b>Finest Duck</b><small>Mini Adult XS–M<br>ca.&nbsp;394&nbsp;kcal/100&nbsp;g</small><span class="est">kcal aus Tabelle</span></button>
         </div>
         <label class="mode"><input type="radio" name="mode" value="auto" checked> Automatisch ergänzen (in 5-g-Schritten)</label>
         <label class="mode"><input type="radio" name="mode" value="manual"> Menge selbst bestimmen</label>
@@ -149,12 +149,12 @@
         <div class="toast" id="toast" role="status"></div>
         <p id="storeState" class="store"></p>
       </section>
-      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; BELCANDO Finest Duck rund 378 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Die ROMEO-Werte und der Finest-Duck-Wert (Packung: Protein 29 %, Fett 20 %, Rohasche 7,5 %, Rohfaser 3,2 %, Feuchtigkeit 10 %) sind aus den analytischen Bestandteilen berechnet. Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
+      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; BELCANDO Finest Duck rund 394 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Für Finest Duck nennt die Packung keinen kcal-Wert; er ist aus den Fütterungstabellen beider Säcke abgeleitet (normale Aktivität, bei ca. 8,3 kg: Fresh Duck ca. 120 g, Finest Duck ca. 113 g pro Tag, also rund 6 % mehr Energie je Gramm als Fresh Duck). Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
     </main>
   </div>
   <script>
   (()=>{
-    const ENERGY={romeo:0.81,mjamjam:1.01,fresh:3.72,fine:3.78,snack:0.83};
+    const ENERGY={romeo:0.81,mjamjam:1.01,fresh:3.72,fine:3.94,snack:0.83};
     const DRYNAME={fresh:'Fresh Duck',fine:'Finest Duck'};
     const PACK={romeo:150,mjamjam:200};
     const GOAL=388;
