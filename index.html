@@ -224,6 +224,7 @@
       try{await navigator.clipboard.writeText(text);$('toast').textContent='Fütterungsplan kopiert.'}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();$('toast').textContent=copied?'Fütterungsplan kopiert.':'Kopieren hier nicht verfügbar – die Mengen stehen oben.'}
     });
     recalc();
+    if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
   })();
   </script>
 </body>
