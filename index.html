@@ -24,7 +24,7 @@
     .stats span{background:#ffffff1f;border:1px solid #ffffff33;padding:7px 10px;border-radius:999px;font-size:13px;font-weight:650}
     section.card{background:#fff;border:1px solid #e3e9e3;border-radius:19px;padding:19px 17px;margin:0 0 14px;box-shadow:0 4px 16px #233b3010}
     h2{font-size:18px;letter-spacing:-.25px;margin:0 0 7px} .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
-    .segment{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .segment{display:grid;grid-template-columns:1fr 1fr;gap:8px}.segment.dry{margin-bottom:8px}.segment.dry .choice{min-height:68px}
     button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .choice{border:1.5px solid var(--line);background:#fff;border-radius:13px;text-align:left;padding:12px 11px;min-height:76px;color:var(--ink)}
     .choice b{display:block;font-size:15px} .choice small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
@@ -102,8 +102,12 @@
       </section>
 
       <section class="card" aria-labelledby="dry-h">
-        <h2 id="dry-h">2. BELCANDO Fresh Duck</h2>
-        <p class="sub">Trockenfutter – automatisch errechnet oder selbst festgelegt.</p>
+        <h2 id="dry-h">2. BELCANDO Trockenfutter</h2>
+        <p class="sub">Sorte wählen – die Menge wird automatisch errechnet oder selbst festgelegt.</p>
+        <div class="segment dry" role="group" aria-label="Trockenfuttersorte">
+          <button class="choice" type="button" data-dry="fresh" aria-pressed="true"><b>Fresh Duck</b><small>&nbsp;<br>372&nbsp;kcal/100&nbsp;g</small></button>
+          <button class="choice" type="button" data-dry="fine" aria-pressed="false"><b>Finest Duck</b><small>Mini Adult XS–M<br>ca.&nbsp;394&nbsp;kcal/100&nbsp;g</small><span class="est">kcal aus Tabelle</span></button>
+        </div>
         <label class="mode"><input type="radio" name="mode" value="auto" checked> Automatisch ergänzen (in 5-g-Schritten)</label>
         <label class="mode"><input type="radio" name="mode" value="manual"> Menge selbst bestimmen</label>
         <div class="manual" id="manualBox" hidden>
@@ -129,13 +133,13 @@
           <div class="meal">
             <div class="mealhead">☀️ Morgens</div>
             <div class="line"><span>Nassfutter</span><strong id="morningWet">75 g</strong></div>
-            <div class="line"><span>BELCANDO</span><strong id="morningDry">35 g</strong></div>
+            <div class="line"><span id="morningDryName">Fresh Duck</span><strong id="morningDry">35 g</strong></div>
             <div class="line" id="morningSnackLine" hidden><span>Quetschi</span><strong id="morningSnack">0 g</strong></div>
           </div>
           <div class="meal">
             <div class="mealhead">🌙 Abends</div>
             <div class="line"><span>Nassfutter</span><strong id="eveningWet">75 g</strong></div>
-            <div class="line"><span>BELCANDO</span><strong id="eveningDry">35 g</strong></div>
+            <div class="line"><span id="eveningDryName">Fresh Duck</span><strong id="eveningDry">35 g</strong></div>
             <div class="line" id="eveningSnackLine" hidden><span>Quetschi</span><strong id="eveningSnack">0 g</strong></div>
           </div>
         </div>
@@ -145,18 +149,19 @@
         <div class="toast" id="toast" role="status"></div>
         <p id="storeState" class="store"></p>
       </section>
-      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Besonders die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
+      <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; BELCANDO Finest Duck rund 394 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Für Finest Duck nennt die Packung keinen kcal-Wert; er ist aus den Fütterungstabellen beider Säcke abgeleitet (normale Aktivität, bei ca. 8,3 kg: Fresh Duck ca. 120 g, Finest Duck ca. 113 g pro Tag, also rund 6 % mehr Energie je Gramm als Fresh Duck). Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
     </main>
   </div>
   <script>
   (()=>{
-    const ENERGY={romeo:0.81,mjamjam:1.01,dry:3.72,snack:0.83};
+    const ENERGY={romeo:0.81,mjamjam:1.01,fresh:3.72,fine:3.94,snack:0.83};
+    const DRYNAME={fresh:'Fresh Duck',fine:'Finest Duck'};
     const PACK={romeo:150,mjamjam:200};
     const GOAL=388;
     const $=id=>document.getElementById(id);
     const q=(selector)=>Array.from(document.querySelectorAll(selector));
-    let data={food:'romeo',portions:1,mode:'auto',manualDry:70,snack:0};
-    try {const raw=localStorage.getItem('lina-futterplan-v1');if(raw){const read=JSON.parse(raw);if(['romeo','mjamjam'].includes(read.food))data.food=read.food;if([0,.5,1,1.5,2].includes(Number(read.portions)))data.portions=Number(read.portions);if(['auto','manual'].includes(read.mode))data.mode=read.mode;if(Number.isFinite(+read.manualDry))data.manualDry=Math.max(0,Math.min(400,Math.round(+read.manualDry)));if(Number.isFinite(+read.snack))data.snack=Math.max(0,Math.min(80,Math.round(+read.snack)));}}catch(e){}
+    let data={food:'romeo',portions:1,dryFood:'fresh',mode:'auto',manualDry:70,snack:0};
+    try {const raw=localStorage.getItem('lina-futterplan-v1');if(raw){const read=JSON.parse(raw);if(['romeo','mjamjam'].includes(read.food))data.food=read.food;if([0,.5,1,1.5,2].includes(Number(read.portions)))data.portions=Number(read.portions);if(['fresh','fine'].includes(read.dryFood))data.dryFood=read.dryFood;if(['auto','manual'].includes(read.mode))data.mode=read.mode;if(Number.isFinite(+read.manualDry))data.manualDry=Math.max(0,Math.min(400,Math.round(+read.manualDry)));if(Number.isFinite(+read.snack))data.snack=Math.max(0,Math.min(80,Math.round(+read.snack)));}}catch(e){}
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(+v)?Math.round(+v):0));
     const fmt=(v)=>Math.round(v).toLocaleString('de-DE');
     function save(){try{localStorage.setItem('lina-futterplan-v1',JSON.stringify(data))}catch(e){}}
@@ -164,14 +169,17 @@
       const wet=data.portions*PACK[data.food];
       const wetCal=wet*ENERGY[data.food];
       const snackCal=data.snack*ENERGY.snack;
-      const idealDry=(GOAL-wetCal-snackCal)/ENERGY.dry;
+      const dryEnergy=ENERGY[data.dryFood];
+      const idealDry=(GOAL-wetCal-snackCal)/dryEnergy;
       const dry=data.mode==='auto'?Math.max(0,5*Math.round(idealDry/5)):data.manualDry;
-      const total=wetCal+dry*ENERGY.dry+snackCal;
+      const total=wetCal+dry*dryEnergy+snackCal;
       const morningWet=Math.floor(wet/2), eveningWet=wet-morningWet;
       const morningDry=Math.floor(dry/2), eveningDry=dry-morningDry;
+      const nameA=DRYNAME[data.dryFood];
       const morningSnack=Math.floor(data.snack/2), eveningSnack=data.snack-morningSnack;
       q('[data-food]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.food===data.food)));
       q('[data-portions]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.portions)===data.portions)));
+      q('[data-dry]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.dry===data.dryFood)));
       q('input[name=mode]').forEach(el=>el.checked=el.value===data.mode);
       $('portionLabel').textContent=(data.food==='romeo'?'Schalen':'Dosen')+' pro Tag';
       const singular=data.food==='romeo'?'Schale':'Dose';
@@ -181,9 +189,10 @@
       $('manualBox').hidden=data.mode!=='manual';
       $('dryInput').value=data.manualDry;
       $('snackInput').value=data.snack;
-      $('summary').textContent=fmt(wet)+' g '+(data.food==='romeo'?'ROMEO':'MjAMjAM')+' + '+fmt(dry)+' g BELCANDO'+(data.snack?' + '+fmt(data.snack)+' g Quetschi':'')+' pro Tag';
+      $('summary').textContent=fmt(wet)+' g '+(data.food==='romeo'?'ROMEO':'MjAMjAM')+' + '+fmt(dry)+' g '+nameA+(data.snack?' + '+fmt(data.snack)+' g Quetschi':'')+' pro Tag';
       $('morningWet').textContent=fmt(morningWet)+' g'; $('eveningWet').textContent=fmt(eveningWet)+' g';
       $('morningDry').textContent=fmt(morningDry)+' g'; $('eveningDry').textContent=fmt(eveningDry)+' g';
+      $('morningDryName').textContent=nameA; $('eveningDryName').textContent=nameA;
       $('morningSnack').textContent=fmt(morningSnack)+' g'; $('eveningSnack').textContent=fmt(eveningSnack)+' g';
       $('morningSnackLine').hidden=data.snack===0; $('eveningSnackLine').hidden=data.snack===0;
       $('calories').textContent=fmt(total)+' kcal';
@@ -195,10 +204,11 @@
       if(Math.abs(diff)>20)warnings.push('Die gewählte Ration weicht deutlich von Linas bisheriger Kalorienmenge ab.');
       $('notice').hidden=warnings.length===0; $('notice').textContent=warnings.join(' ');
       save();
-      return {wet,dry,total,morningWet,eveningWet,morningDry,eveningDry,morningSnack,eveningSnack};
+      return {wet,dry,total,nameA,morningWet,eveningWet,morningDry,eveningDry,morningSnack,eveningSnack};
     }
     q('[data-food]').forEach(btn=>btn.addEventListener('click',()=>{data.food=btn.dataset.food;recalc()}));
     q('[data-portions]').forEach(btn=>btn.addEventListener('click',()=>{data.portions=Number(btn.dataset.portions);recalc()}));
+    q('[data-dry]').forEach(btn=>btn.addEventListener('click',()=>{data.dryFood=btn.dataset.dry;recalc()}));
     q('input[name=mode]').forEach(el=>el.addEventListener('change',()=>{data.mode=el.value;recalc()}));
     $('dryInput').addEventListener('change',e=>{data.manualDry=clamp(e.target.value,0,400);recalc()});
     $('dryInput').addEventListener('input',e=>{if(e.target.value!==''){data.manualDry=clamp(e.target.value,0,400);recalc()}});
@@ -210,7 +220,7 @@
     $('minus').addEventListener('click',()=>{data.snack=Math.max(0,data.snack-10);recalc()});
     $('plus').addEventListener('click',()=>{data.snack=Math.min(80,data.snack+10);recalc()});
     $('copy').addEventListener('click',async()=>{
-      const r=recalc(); const text=`Linas Fütterungsplan\nMorgens: ${r.morningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.morningDry} g BELCANDO${data.snack?', '+r.morningSnack+' g Quetschi':''}\nAbends: ${r.eveningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.eveningDry} g BELCANDO${data.snack?', '+r.eveningSnack+' g Quetschi':''}\nTäglich: ca. ${Math.round(r.total)} kcal (ohne gewohnte Leckerlis)`;
+      const r=recalc(); const text=`Linas Fütterungsplan\nMorgens: ${r.morningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.morningDry} g ${r.nameA}${data.snack?', '+r.morningSnack+' g Quetschi':''}\nAbends: ${r.eveningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.eveningDry} g ${r.nameA}${data.snack?', '+r.eveningSnack+' g Quetschi':''}\nTäglich: ca. ${Math.round(r.total)} kcal (ohne gewohnte Leckerlis)`;
       try{await navigator.clipboard.writeText(text);$('toast').textContent='Fütterungsplan kopiert.'}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();$('toast').textContent=copied?'Fütterungsplan kopiert.':'Kopieren hier nicht verfügbar – die Mengen stehen oben.'}
     });
     recalc();
