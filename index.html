@@ -108,7 +108,7 @@
           <button class="choice" type="button" data-dry="fresh" aria-pressed="true"><b>Fresh Duck</b><small>&nbsp;<br>372&nbsp;kcal/100&nbsp;g</small></button>
           <button class="choice" type="button" data-dry="fine" aria-pressed="false"><b>Finest Duck</b><small>Mini Adult XS–M<br>ca.&nbsp;394&nbsp;kcal/100&nbsp;g</small><span class="est">kcal aus Tabelle</span></button>
         </div>
-        <label class="mode"><input type="radio" name="mode" value="auto" checked> Automatisch ergänzen (in 5-g-Schritten)</label>
+        <label class="mode"><input type="radio" name="mode" value="auto" checked> Automatisch ergänzen (grammgenau aufs Tagesziel)</label>
         <label class="mode"><input type="radio" name="mode" value="manual"> Menge selbst bestimmen</label>
         <div class="manual" id="manualBox" hidden>
           <label for="dryInput" class="small">Trockenfutter täglich</label>
@@ -171,7 +171,7 @@
       const snackCal=data.snack*ENERGY.snack;
       const dryEnergy=ENERGY[data.dryFood];
       const idealDry=(GOAL-wetCal-snackCal)/dryEnergy;
-      const dry=data.mode==='auto'?Math.max(0,5*Math.round(idealDry/5)):data.manualDry;
+      const dry=data.mode==='auto'?Math.max(0,Math.round(idealDry)):data.manualDry;
       const total=wetCal+dry*dryEnergy+snackCal;
       const morningWet=Math.floor(wet/2), eveningWet=wet-morningWet;
       const morningDry=Math.floor(dry/2), eveningDry=dry-morningDry;
