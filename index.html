@@ -76,6 +76,7 @@
     .hlist .d{flex:1;color:var(--muted);white-space:nowrap} .hlist .w{font-weight:750;min-width:58px;text-align:right} .hlist .t{min-width:72px;text-align:right;font-size:12px}
     .hlist .up{color:#9a4a1a} .hlist .dn{color:var(--green)} .hlist .ok{color:var(--muted)}
     .hlist button{border:0;background:none;color:#a0aaa5;font-size:18px;width:32px;height:32px;padding:0}
+.mh{font-size:15px;margin:16px 0 4px}.mt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.mt th,.mt td{padding:6px 4px;border-bottom:1px solid #eef2ee;text-align:right}.mt th:first-child,.mt td:first-child{text-align:left;color:var(--muted);font-weight:600}
     .trend{font-size:13px;margin:8px 0 0;color:var(--ink)}
     @media(max-width:375px){.logo{width:62px;height:62px}.wordmark .w2{font-size:31px}.shell{padding-left:12px;padding-right:12px}.hero{margin-left:-12px;margin-right:-12px}.meal{padding:12px 9px}.meal .line strong{font-size:18px}}
   </style>
@@ -105,6 +106,8 @@
           <div id="chart"></div>
           <p class="trend" id="trend"></p>
           <ul class="hlist" id="hlist"></ul>
+          <h3 class="mh">Maße</h3>
+          <div id="masse"></div>
           <p class="hint">Jede Gewichtsänderung wird automatisch mit dem heutigen Datum eingetragen (ein Eintrag pro Tag, der letzte zählt). Falsche Einträge mit × löschen.</p>
         </div>
       </section>
@@ -199,6 +202,9 @@
     const HKEY='lina-futterplan-gewicht';
     let hist=[];
     try{const h=JSON.parse(localStorage.getItem(HKEY)||'[]');if(Array.isArray(h))hist=h.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)&&parseKg(e.w)!==null).map(e=>({d:e.d,w:parseKg(e.w)}));}catch(e){}
+    const SEED=[['2023-05-14',5.8],['2023-06-16',6.2],['2023-07-26',6.7],['2023-08-16',6.8],['2023-08-27',6.5],['2023-09-10',6.5],['2023-10-08',6.8],['2023-10-20',6.7],['2024-01-12',7.3],['2024-03-20',7.4],['2024-08-01',7.5],['2025-12-14',8.5],['2026-01-30',8.4],['2026-05-26',8.1],['2026-07-14',8.3]];
+    try{if(!localStorage.getItem(HKEY+'-import1')){SEED.forEach(([d,w])=>{if(!hist.some(e=>e.d===d))hist.push({d,w})});hist.sort((a,b)=>a.d<b.d?-1:1);localStorage.setItem(HKEY,JSON.stringify(hist));localStorage.setItem(HKEY+'-import1','1')}}catch(e){}
+    const MASSE=[['Halsumfang',[['2023-10-08',30],['2024-09-15',33],['2025-02-20',34],['2026-03-25',36]]],['Brustumfang',[['2023-10-08',49],['2024-09-16',51],['2025-02-20',54],['2026-03-25',52]]],['Rückenlänge',[['2023-10-08',36],['2024-09-15',40],['2025-02-20',46]]]];
     const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
     const dlabel=(d,short)=>{const [y,m,dd]=d.split('-');return short?dd+'.'+m+'.':dd+'.'+m+'.'+y};
     function saveHist(){try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(e){}}
@@ -220,20 +226,24 @@
       if(!hist.length){$('chart').innerHTML='';$('trend').textContent='Noch keine Einträge. Sobald du oben ein Gewicht einträgst, erscheint es hier.';return}
       const W=320,H=150,pl=34,pr=8,pt=10,pb=22;
       const ws=hist.map(e=>e.w).concat([TARGET_WEIGHT]);let lo=Math.min(...ws)-.1,hi=Math.max(...ws)+.1;if(hi-lo<.6){const m=(hi+lo)/2;lo=m-.3;hi=m+.3}
-      const n=hist.length,x=i=>n===1?(pl+W-pr)/2:pl+i*(W-pl-pr)/(n-1),y=w=>pt+(hi-w)*(H-pt-pb)/(hi-lo);
+      const n=hist.length,t0=Date.parse(hist[0].d),t1=Date.parse(hist[n-1].d),x=i=>n===1||t1===t0?(pl+W-pr)/2:pl+(Date.parse(hist[i].d)-t0)*(W-pl-pr)/(t1-t0),y=w=>pt+(hi-w)*(H-pt-pb)/(hi-lo);
       let g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gewichtskurve mit Zielgewicht 8,2 kg">';
-      [lo+.05,(lo+hi)/2,hi-.05].forEach(v=>{v=Math.round(v*10)/10;g+='<text x="'+(pl-5)+'" y="'+(y(v)+4)+'" font-size="10" text-anchor="end" fill="#596b63">'+kg(v)+'</text><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#eef2ee"/>'});
-      g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(TARGET_WEIGHT)+'" y2="'+y(TARGET_WEIGHT)+'" stroke="#235d4c" stroke-dasharray="5 4" stroke-width="1.5"/><text x="'+(W-pr)+'" y="'+(y(TARGET_WEIGHT)-4)+'" font-size="10" text-anchor="end" fill="#235d4c">Ziel 8,2</text>';
+      (hi-lo>1.2?Array.from({length:Math.floor(hi)-Math.ceil(lo)+1},(_,i)=>Math.ceil(lo)+i):[lo+.05,(lo+hi)/2,hi-.05]).forEach(v=>{v=Math.round(v*10)/10;g+='<text x="'+(pl-5)+'" y="'+(y(v)+4)+'" font-size="10" text-anchor="end" fill="#596b63">'+kg(v)+'</text><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#eef2ee"/>'});
+      g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(TARGET_WEIGHT)+'" y2="'+y(TARGET_WEIGHT)+'" stroke="#235d4c" stroke-dasharray="5 4" stroke-width="1.5"/><text x="'+(pl+4)+'" y="'+(y(TARGET_WEIGHT)-4)+'" font-size="10" fill="#235d4c">Ziel 8,2</text>';
       if(n>1)g+='<polyline fill="none" stroke="#80561d" stroke-width="2" points="'+hist.map((e,i)=>x(i)+','+y(e.w)).join(' ')+'"/>';
       hist.forEach((e,i)=>{g+='<circle cx="'+x(i)+'" cy="'+y(e.w)+'" r="3.5" fill="#80561d"/>'});
-      g+='<text x="'+x(0)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(n===1?'middle':'start')+'" fill="#596b63">'+dlabel(hist[0].d,1)+'</text>';
-      if(n>1)g+='<text x="'+x(n-1)+'" y="'+(H-6)+'" font-size="10" text-anchor="end" fill="#596b63">'+dlabel(hist[n-1].d,1)+'</text>';
+      g+='<text x="'+x(0)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(n===1?'middle':'start')+'" fill="#596b63">'+dlabel(hist[0].d,1)+hist[0].d.slice(2,4)+'</text>';
+      if(n>1)g+='<text x="'+x(n-1)+'" y="'+(H-6)+'" font-size="10" text-anchor="end" fill="#596b63">'+dlabel(hist[n-1].d,1)+hist[n-1].d.slice(2,4)+'</text>';
       $('chart').innerHTML=g+'</svg>';
       const last=hist[n-1],dg=Math.round((last.w-TARGET_WEIGHT)*1000);
       let tr='Zuletzt '+kg(last.w)+' kg am '+dlabel(last.d)+': '+(dg===0?'genau am Zielgewicht.':fmt(Math.abs(dg))+' g '+(dg>0?'über':'unter')+' dem Ziel.');
       if(n>1){const first=hist[0],days=Math.round((new Date(last.d)-new Date(first.d))/864e5),ch=Math.round((last.w-first.w)*1000);tr+=' Seit '+dlabel(first.d)+' ('+days+' Tage): '+(ch===0?'unverändert':(ch>0?'+':'−')+fmt(Math.abs(ch))+' g')+'.'}
       $('trend').textContent=tr;
     }
+    (()=>{const dates=[...new Set(MASSE.flatMap(m=>m[1].map(v=>v[0])))].sort();
+      let h='<table class="mt"><tr><th></th>'+MASSE.map(m=>'<th>'+m[0]+'</th>').join('')+'</tr>';
+      dates.forEach(d=>{h+='<tr><td>'+dlabel(d,1)+d.slice(2,4)+'</td>'+MASSE.map(([,vals])=>{const v=vals.find(x=>x[0]===d);return '<td>'+(v?v[1]+' cm':'–')+'</td>'}).join('')+'</tr>'});
+      $('masse').innerHTML=h+'</table><p class="hint">Am 14.05.23 notiert: 33/35 cm (ohne Angabe, welches Maß).</p>'})();
     $('histBtn').addEventListener('click',()=>{$('history').hidden=!$('history').hidden;$('histBtn').setAttribute('aria-expanded',String(!$('history').hidden));renderHist()});
     function save(){try{localStorage.setItem('lina-futterplan-v1',JSON.stringify(data))}catch(e){}}
     function recalc(){
