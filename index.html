@@ -67,6 +67,7 @@
     .wordmark .w1{display:block;font-size:18px;font-weight:650;color:#d6eddf;letter-spacing:.02em}
     .wordmark .w2{display:block;font-size:36px;font-weight:800;letter-spacing:-.6px;margin-top:2px}
     .est{display:inline-block;margin-top:5px;font-size:11px;font-weight:750;color:var(--amber);background:#fff7ea;border:1px solid #efd9b7;border-radius:999px;padding:2px 7px}
+    .bkbtns{display:flex;gap:8px;margin-top:10px}.bkbtns .histbtn{margin-top:0}.bkstate{margin:10px 0 0;font-size:13px;color:var(--green-dark)}.bkstate.warn{color:#6c4a1b}
     .store{margin:4px 0 0;font-size:12px;text-align:center}.store.ok{color:var(--green-dark)}.store.warn{color:#6c4a1b}
     .histbtn{margin-top:12px;width:100%;border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:12px;padding:11px;font-weight:750;font-size:14px}
     .history{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
@@ -199,6 +200,13 @@
         <button class="action" type="button" id="copy">Fütterungsplan kopieren</button>
         <div class="toast" id="toast" role="status"></div>
         <p id="storeState" class="store"></p>
+      </section>
+      <section class="card" aria-labelledby="bk-h">
+        <h2 id="bk-h">Datensicherung</h2>
+        <p class="hint">Gewichtsverlauf, Maße und Einstellungen liegen nur auf diesem Gerät. Speichere ab und zu eine Sicherung (z.&nbsp;B. in iCloud Drive), damit bei einem neuen iPhone nichts verloren geht.</p>
+        <div class="bkbtns"><button type="button" class="histbtn" id="bkSave">💾 Sicherung speichern</button><button type="button" class="histbtn" id="bkLoad">📂 Sicherung einlesen</button></div>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden>
+        <p class="bkstate" id="bkState" role="status"></p>
       </section>
       <footer class="quiet"><p><b>Berechnungsgrundlage:</b> Das Tagesziel basiert auf Linas bisheriger gewichtsstabiler Ration bei 8,3 kg: 200 g MjAMjAM + 50 g BELCANDO = rund 388 kcal, ohne die üblichen Leckerlis. Zur Sicherheit wird mit 385 kcal gerechnet. Diese 385 kcal gelten beim Zielgewicht von 8,2 kg. Für je 100 g über dem Zielgewicht sinkt das Tagesziel um 2 % (rund 8 kcal), höchstens um 20 %. Für je 100 g darunter steigt es um 2 %, höchstens um 10 %.</p><p>Angenommene Energie: MjAMjAM Kalb & Zucchini 101 kcal/100 g; ROMEO PREMIUM rund 81 kcal/100 g; BELCANDO Fresh Duck 372 kcal/100 g; BELCANDO Finest Duck rund 394 kcal/100 g; ROMEO Quetschi rund 83 kcal/100 g. Die ROMEO-Werte sind aus den analytischen Bestandteilen geschätzt. Für Finest Duck nennt die Packung keinen kcal-Wert; er ist aus den Fütterungstabellen beider Säcke abgeleitet (normale Aktivität, bei ca. 8,3 kg: Fresh Duck ca. 120 g, Finest Duck ca. 113 g pro Tag, also rund 6 % mehr Energie je Gramm als Fresh Duck). Futterwechsel langsam vornehmen und Gewicht beobachten.</p><p>Der Rechner arbeitet ohne Anmeldung und ohne Internetanfragen. Einstellungen werden, soweit im jeweiligen Browser möglich, nur auf deinem Gerät gespeichert.</p></footer>
     </main>
@@ -373,6 +381,30 @@
       const r=recalc(); const text=`Linas Fütterungsplan\nMorgens: ${r.morningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.morningDry} g ${r.nameA}${data.snack?', '+r.morningSnack+' g Quetschi':''}\nAbends: ${r.eveningWet} g ${data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM'}, ${r.eveningDry} g ${r.nameA}${data.snack?', '+r.eveningSnack+' g Quetschi':''}\nTäglich: ca. ${Math.round(r.total)} kcal bei ${kg(data.weight)} kg (ohne gewohnte Leckerlis)`;
       try{await navigator.clipboard.writeText(text);$('toast').textContent='Fütterungsplan kopiert.'}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();$('toast').textContent=copied?'Fütterungsplan kopiert.':'Kopieren hier nicht verfügbar – die Mengen stehen oben.'}
     });
+    // Datensicherung: alle Daten als JSON-Datei exportieren bzw. von einer solchen Datei wiederherstellen.
+    const BKEY='lina-futterplan-sicherung';
+    const fmtDate=iso=>new Date(iso).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+    function bkState(msg){let last=null;try{last=localStorage.getItem(BKEY)}catch(e){}const el=$('bkState');if(msg){el.textContent=msg;el.className='bkstate';return}
+      if(!last){el.textContent='⚠︎ Auf diesem Gerät wurde noch keine Sicherung gespeichert.';el.className='bkstate warn';return}
+      const days=Math.floor((Date.now()-new Date(last))/864e5);el.textContent=(days>30?'⚠︎ ':'✓ ')+'Letzte Sicherung: '+fmtDate(last)+(days>30?' – Zeit für eine neue.':'');el.className=days>30?'bkstate warn':'bkstate'}
+    $('bkSave').addEventListener('click',async()=>{
+      const now=new Date();const backup={app:'linas-futterplan',format:1,erstellt:now.toISOString(),einstellungen:data,gewicht:hist,masse:masse};
+      const name='Lina-Futterplan-Sicherung-'+today()+'.json';const json=JSON.stringify(backup,null,1);
+      const done=()=>{try{localStorage.setItem(BKEY,now.toISOString())}catch(e){}bkState()};
+      try{const file=new File([json],name,{type:'application/json'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});done();return}}catch(e){if(e&&e.name==='AbortError'){bkState('Sicherung abgebrochen.');return}}
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done()});
+    $('bkLoad').addEventListener('click',()=>{$('bkFile').value='';$('bkFile').click()});
+    $('bkFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+      let b;try{b=JSON.parse(await f.text())}catch(err){bkState('⚠︎ Diese Datei ist keine gültige Sicherung.');return}
+      if(!b||b.app!=='linas-futterplan'||!Array.isArray(b.gewicht)||typeof b.einstellungen!=='object'){bkState('⚠︎ Diese Datei ist keine Sicherung von Linas Futterplan.');return}
+      const nw=b.gewicht.length,nm=Array.isArray(b.masse)?b.masse.length:0;
+      if(!confirm('Sicherung vom '+fmtDate(b.erstellt)+' einlesen?\n'+nw+' Gewichte, '+nm+' Maß-Einträge und die Einstellungen.\n\nDie jetzigen Daten auf diesem Gerät werden dabei ersetzt.'))return;
+      try{localStorage.setItem('lina-futterplan-v1',JSON.stringify(b.einstellungen));localStorage.setItem(HKEY,JSON.stringify(b.gewicht));localStorage.setItem(MKEY,JSON.stringify(Array.isArray(b.masse)?b.masse:[]));
+        // Startdaten nicht erneut einmischen, sonst kämen gelöschte Einträge zurück.
+        [HKEY+'-import1',HKEY+'-import2',MKEY+'-import1'].forEach(k=>localStorage.setItem(k,'1'));localStorage.setItem(BKEY,b.erstellt||new Date().toISOString())}catch(err){bkState('⚠︎ Speichern auf diesem Gerät nicht möglich.');return}
+      location.reload()});
+    bkState();
     recalc();renderHist();
     if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
   })();

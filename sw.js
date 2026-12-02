@@ -1,6 +1,6 @@
 // Service Worker für Linas Futterplan – macht die App offline nutzbar.
 // Bei Änderungen an App-Dateien VERSION erhöhen, damit alte Caches aufgeräumt werden.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = `linas-futterplan-${VERSION}`;
 const ASSETS = [
   './',
