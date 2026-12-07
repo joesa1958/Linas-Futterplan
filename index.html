@@ -160,10 +160,10 @@
             <div class="mh2">Nassfutter</div>
             <div class="pick"><button type="button" data-ewf="romeo">ROMEO</button><button type="button" data-ewf="mjamjam">MjAMjAM</button></div>
             <div class="hint2" id="eaWetLabel"></div>
-            <div class="quick five"><button type="button" data-wf="1">1</button><button type="button" data-wf="0.75">¾</button><button type="button" data-wf="0.5">½</button><button type="button" data-wf="0.25">¼</button><button type="button" data-wf="0">Nix</button></div>
+            <div class="quick five"><button type="button" data-wf="1">1</button><button type="button" data-wf="0.75">¾</button><button type="button" data-wf="0.5">½</button><button type="button" data-wf="0.25">¼</button><button type="button" data-wf="0">0</button></div>
             <div class="mh2">Trockenfutter</div>
             <div class="pick"><button type="button" data-edf="fresh">Fresh Duck</button><button type="button" data-edf="fine">Finest Duck</button></div>
-            <div class="dryrow"><input type="number" inputmode="numeric" min="0" max="400" id="eaDry" autocomplete="off" placeholder="0" aria-label="Trockenfutter in Gramm"><span>g</span><button type="button" id="eaDryNix">Nix</button></div>
+            <div class="dryrow"><input type="number" inputmode="numeric" min="0" max="400" id="eaDry" autocomplete="off" placeholder="0" aria-label="Trockenfutter in Gramm"><span>g</span><button type="button" id="eaDryNix">0</button></div>
             <div id="eaSnackBox"><div class="mh2">Quetschi</div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="80" id="eaSnack" autocomplete="off" placeholder="0" aria-label="Quetschi in Gramm"><span>g</span></div></div>
             <p class="err" id="eaErr"></p>
             <div class="btns"><button type="button" class="save" id="eaSave">Speichern</button><button type="button" id="eaCancel">Abbrechen</button><button type="button" class="del" id="eaDel">Löschen</button></div>
@@ -174,7 +174,7 @@
           <div id="restDone" class="restdone" hidden>✓ Tagesziel erreicht – heute nichts mehr nötig.</div>
           <div id="restLines">
             <div id="restWetBox"><div class="pick small"><button type="button" data-rwf="romeo">ROMEO</button><button type="button" data-rwf="mjamjam">MjAMjAM</button></div>
-            <div class="quick five rq"><button type="button" data-rq="1">1</button><button type="button" data-rq="0.75">¾</button><button type="button" data-rq="0.5">½</button><button type="button" data-rq="0.25">¼</button><button type="button" data-rq="0">Nix</button></div>
+            <div class="quick five rq"><button type="button" data-rq="1">1</button><button type="button" data-rq="0.75">¾</button><button type="button" data-rq="0.5">½</button><button type="button" data-rq="0.25">¼</button><button type="button" data-rq="0">0</button></div>
             <div class="line"><span id="restWetName">Nassfutter</span><strong id="restWet">150 g</strong></div></div>
             <div class="pick small"><button type="button" data-rdf="fresh">Fresh Duck</button><button type="button" data-rdf="fine">Finest Duck</button></div>
             <div class="line"><span id="restDryName">Trockenfutter</span><strong id="restDry">70 g</strong></div>
@@ -375,7 +375,7 @@
       if(raw.some(v=>v!==''&&!(+v>=0))){$('eaErr').textContent='Bitte beim Trockenfutter nur Gramm als ganze Zahl eingeben.';return}
       const old=eaten.find(x=>x.id===eOrig);const wf=eWf;
       const e=cleanEat({id:eOrig||Date.now().toString(36),d:old?old.d:today(),t:old?old.t:nowTime(),wet:Math.round(eWetFrac*PACK[wf]),dry:raw[0],snack:raw[1],wf,df:eDf});
-      if(!e.wet&&!e.dry&&!e.snack){$('eaErr').textContent='Beides auf „Nix“: Dann einfach nichts eintragen.';return}
+      if(!e.wet&&!e.dry&&!e.snack){$('eaErr').textContent='Beides auf 0: Dann einfach nichts eintragen.';return}
       eaten=eaten.filter(x=>x.id!==eOrig);eaten.push(e);saveEaten();closeE();recalc()});
     // Neuer Tag ab Mitternacht: beim Zurückkehren in die App und jede Minute neu berechnen.
     let shownDay=today();const dayCheck=()=>{if(today()!==shownDay){shownDay=today();closeE();recalc()}};
