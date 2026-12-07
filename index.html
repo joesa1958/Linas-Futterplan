@@ -57,7 +57,7 @@
     .restkcal{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--green-dark)}
     .restdone{font-size:16px;font-weight:750;color:var(--green-dark);padding:4px 0}
     .eaten .hlist{margin-top:0}.eaten .hlist .d{white-space:normal;color:var(--ink)}.eaten .hlist .k{min-width:64px;text-align:right;font-size:12px;color:var(--muted)}
-    .quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.quick button{border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:10px;padding:8px 4px;font-weight:700;font-size:13px}
+    .quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.quick.five{grid-template-columns:repeat(5,1fr)}.quick.five button{font-size:17px;padding:10px 2px}.mh2{font-size:13px;font-weight:800;color:var(--green-dark);margin:10px 0 6px}.mh2:first-child{margin-top:0}.dryrow{display:flex;align-items:center;gap:8px}.dryrow input{height:44px;width:96px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;text-align:center;background:#fff;color:var(--ink);font-family:inherit}.dryrow span{font-weight:700;color:var(--muted)}.dryrow button{margin-left:auto;border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:10px;padding:10px 16px;font-weight:700}.quick button{border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:10px;padding:8px 4px;font-weight:700;font-size:13px}
     .notice{background:#fff7ea;border:1px solid #efd9b7;color:#6c4a1b;padding:12px 13px;border-radius:13px;margin-top:12px;font-size:13px}
     .quiet{padding:0 3px 24px;font-size:12px;color:var(--muted)}
     .quiet p{margin:0 0 8px}
@@ -201,8 +201,11 @@
           <p class="hint" id="eatEmpty">Noch nichts eingetragen.</p>
           <button type="button" class="addbtn" id="eatAdd">＋ Gefressen eintragen</button>
           <div class="editor" id="eatEdit" hidden>
-            <div class="quick"><button type="button" data-q="half">Hälfte vom Rest</button><button type="button" data-q="all">Ganzer Rest</button><button type="button" data-q="wet">Nur Nassfutter</button><button type="button" data-q="dry">Nur Trockenfutter</button></div>
-            <div class="row" style="margin-top:8px"><label>Uhrzeit<input type="time" id="eaTime"></label><label><span id="eaWetLabel">Nassfutter (g)</span><input type="number" inputmode="numeric" min="0" max="400" id="eaWet" autocomplete="off"></label><label><span id="eaDryLabel">Trockenfutter (g)</span><input type="number" inputmode="numeric" min="0" max="400" id="eaDry" autocomplete="off"></label><label id="eaSnackBox"><span>Quetschi (g)</span><input type="number" inputmode="numeric" min="0" max="80" id="eaSnack" autocomplete="off"></label></div>
+            <div class="mh2" id="eaWetLabel">Nassfutter</div>
+            <div class="quick five"><button type="button" data-wf="1">1</button><button type="button" data-wf="0.75">¾</button><button type="button" data-wf="0.5">½</button><button type="button" data-wf="0.25">¼</button><button type="button" data-wf="0">Nix</button></div>
+            <div class="mh2" id="eaDryLabel">Trockenfutter</div>
+            <div class="dryrow"><input type="number" inputmode="numeric" min="0" max="400" id="eaDry" autocomplete="off" placeholder="0" aria-label="Trockenfutter in Gramm"><span>g</span><button type="button" id="eaDryNix">Nix</button></div>
+            <div id="eaSnackBox"><div class="mh2">Quetschi</div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="80" id="eaSnack" autocomplete="off" placeholder="0" aria-label="Quetschi in Gramm"><span>g</span></div></div>
             <p class="err" id="eaErr"></p>
             <div class="btns"><button type="button" class="save" id="eaSave">Speichern</button><button type="button" id="eaCancel">Abbrechen</button><button type="button" class="del" id="eaDel">Löschen</button></div>
           </div>
@@ -333,7 +336,7 @@
     function saveEaten(){const c=new Date(Date.now()-KEEP_DAYS*864e5);const cut=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');eaten=eaten.filter(e=>e.d>=cut);try{localStorage.setItem(EKEY,JSON.stringify(eaten))}catch(e){}}
     const eKcal=e=>e.wet*ENERGY[e.wf]+e.dry*ENERGY[e.df]+e.snack*ENERGY.snack;
     const nowTime=()=>{const t=new Date();return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')};
-    const todays=()=>eaten.filter(e=>e.d===today()).sort((a,b)=>a.t<b.t?-1:1);
+    const todays=()=>eaten.filter(e=>e.d===today()).sort((a,b)=>a.t!==b.t?(a.t<b.t?-1:1):(a.id.length-b.id.length||(a.id<b.id?-1:1)));
     // Rest: Tagesziel minus Gefressenes (kcal). Noch nicht gefressenes Nassfutter und Quetschi bleiben im Rest, Trockenfutter füllt auf (abgerundet auf 1 g).
     function restFor(plan){
       const list=todays();let eatenK=0,eWet=0,eSnack=0;list.forEach(e=>{eatenK+=eKcal(e);if(e.wf===data.food)eWet+=e.wet;else eWet+=e.wet*ENERGY[e.wf]/ENERGY[data.food];eSnack+=e.snack});
@@ -345,39 +348,40 @@
       out.kcal=out.wet*ENERGY[data.food]+out.snack*ENERGY.snack+out.dry*ENERGY[data.dryFood];
       if(out.wet+out.dry+out.snack===0)out.done=true;
       return out}
+    const FRAC={1:'1',0.75:'¾',0.5:'½',0.25:'¼'};
+    const wetText=e=>{const f=Math.round(e.wet/PACK[e.wf]*4)/4;return (FRAC[f]&&Math.abs(f*PACK[e.wf]-e.wet)<1?FRAC[f]+' '+(e.wf==='romeo'?'Schale':'Dose')+' ':'')+WETNAME[e.wf]+' ('+e.wet+' g)'};
     let lastPlan=null;
     function renderToday(plan){
       lastPlan=plan;const r=restFor(plan);const list=todays();
       $('restDone').hidden=!r.done;const over=Math.round(r.eatenK-plan.dayGoal);$('restDone').textContent='✓ Tagesziel erreicht – heute nichts mehr nötig.'+(over>=5?' (ca. '+fmt(over)+' kcal darüber)':'');$('restLines').hidden=r.done;$('restKcal').hidden=r.done;$('restHint').hidden=r.done||list.length>0;
-      $('restWetName').textContent='Nassfutter ('+WETNAME[data.food]+')';$('restWet').textContent=fmt(r.wet)+' g';
+      $('restWetName').textContent='Nassfutter ('+WETNAME[data.food]+')';$('restWet').textContent=fmt(r.wet)+' g';$('restWet').parentNode.hidden=plan.wet===0&&r.wet===0;
       $('restDryName').textContent=plan.nameA;$('restDry').textContent=fmt(r.dry)+' g';
       $('restSnackLine').hidden=data.snack===0;$('restSnack').textContent=fmt(r.snack)+' g';
       $('restKcal').textContent='ca. '+fmt(r.kcal)+' kcal'+(list.length?' (gefressen: ca. '+fmt(r.eatenK)+' kcal)':'');
       const ul=$('eatList');ul.innerHTML='';$('eatEmpty').hidden=list.length>0;
-      list.forEach(e=>{const parts=[];if(e.wet)parts.push(e.wet+' g '+WETNAME[e.wf]);if(e.dry)parts.push(e.dry+' g '+DRYNAME[e.df]);if(e.snack)parts.push(e.snack+' g Quetschi');
-        const li=document.createElement('li');li.innerHTML='<span class="d"></span><span class="k"></span>';li.firstChild.textContent=e.t+' Uhr – '+(parts.join(' + ')||'nichts');li.lastChild.textContent=fmt(eKcal(e))+' kcal';li.addEventListener('click',()=>openE(e));ul.append(li)});
+      list.forEach(e=>{const parts=[];if(e.wet)parts.push(wetText(e));if(e.dry)parts.push(e.dry+' g '+DRYNAME[e.df]);if(e.snack)parts.push(e.snack+' g Quetschi');
+        const li=document.createElement('li');li.innerHTML='<span class="d"></span><span class="k"></span>';li.firstChild.textContent=parts.join(' + ');li.lastChild.textContent=fmt(eKcal(e))+' kcal';li.addEventListener('click',()=>openE(e));ul.append(li)});
       return r}
     let eOrig=null;
-    function setQ(k){const r=restFor(lastPlan);const half=v=>Math.ceil(v/2);
-      if(k==='all'){$('eaWet').value=r.wet;$('eaDry').value=r.dry;$('eaSnack').value=r.snack}
-      else if(k==='half'){$('eaWet').value=half(r.wet);$('eaDry').value=half(r.dry);$('eaSnack').value=half(r.snack)}
-      else if(k==='wet'){if(!(+$('eaWet').value))$('eaWet').value=half(r.wet);$('eaDry').value=0}
-      else if(k==='dry'){if(!(+$('eaDry').value))$('eaDry').value=half(r.dry);$('eaWet').value=0}}
-    function openE(e){eOrig=e?e.id:null;$('eaTime').value=e?e.t:nowTime();$('eaErr').textContent='';$('eaDel').hidden=!e;
-      $('eaWetLabel').textContent=(e?WETNAME[e.wf]:WETNAME[data.food])+' (g)';$('eaDryLabel').textContent=(e?DRYNAME[e.df]:DRYNAME[data.dryFood])+' (g)';
+    let eWetFrac=0;
+    function setWF(f){eWetFrac=f;q('[data-wf]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.wf===f)))}
+    function openE(e){eOrig=e?e.id:null;$('eaErr').textContent='';$('eaDel').hidden=!e;
+      const wf=e?e.wf:data.food,sing=wf==='romeo'?'Schale':'Dose';
+      $('eaWetLabel').textContent='Nassfutter ('+WETNAME[wf]+', Anteil einer '+sing+' à '+PACK[wf]+' g)';$('eaDryLabel').textContent='Trockenfutter ('+DRYNAME[e?e.df:data.dryFood]+')';
       $('eaSnackBox').hidden=!(data.snack>0||(e&&e.snack>0));
-      if(e){$('eaWet').value=e.wet;$('eaDry').value=e.dry;$('eaSnack').value=e.snack}else{$('eaWet').value='';$('eaDry').value='';$('eaSnack').value='';setQ('half')}
+      setWF(e?Math.round(e.wet/PACK[e.wf]*4)/4:0);$('eaDry').value=e&&e.dry?e.dry:'';$('eaSnack').value=e&&e.snack?e.snack:'';
       $('eatEdit').hidden=false;$('eatAdd').hidden=true;$('eatEdit').scrollIntoView({block:'nearest',behavior:'smooth'})}
     function closeE(){$('eatEdit').hidden=true;$('eatAdd').hidden=false;eOrig=null}
-    q('[data-q]').forEach(b=>b.addEventListener('click',()=>setQ(b.dataset.q)));
+    q('[data-wf]').forEach(b=>b.addEventListener('click',()=>setWF(+b.dataset.wf)));
+    $('eaDryNix').addEventListener('click',()=>{$('eaDry').value=''});
     $('eatAdd').addEventListener('click',()=>openE(null));
     $('eaCancel').addEventListener('click',closeE);
     $('eaDel').addEventListener('click',()=>{eaten=eaten.filter(x=>x.id!==eOrig);saveEaten();closeE();recalc()});
-    $('eaSave').addEventListener('click',()=>{const raw=['eaWet','eaDry','eaSnack'].map(id=>$(id).value.trim());
-      if(raw.some(v=>v!==''&&!(+v>=0))){$('eaErr').textContent='Bitte nur Gramm als ganze Zahlen eingeben.';return}
-      const old=eaten.find(x=>x.id===eOrig);
-      const e=cleanEat({id:eOrig||Date.now().toString(36),d:old?old.d:today(),t:$('eaTime').value||nowTime(),wet:raw[0],dry:raw[1],snack:raw[2],wf:old?old.wf:data.food,df:old?old.df:data.dryFood});
-      if(!e.wet&&!e.dry&&!e.snack){$('eaErr').textContent='Bitte mindestens eine Menge eintragen. Hat sie nichts gefressen, einfach nichts eintragen.';return}
+    $('eaSave').addEventListener('click',()=>{const raw=['eaDry','eaSnack'].map(id=>$(id).value.trim());
+      if(raw.some(v=>v!==''&&!(+v>=0))){$('eaErr').textContent='Bitte beim Trockenfutter nur Gramm als ganze Zahl eingeben.';return}
+      const old=eaten.find(x=>x.id===eOrig);const wf=old?old.wf:data.food;
+      const e=cleanEat({id:eOrig||Date.now().toString(36),d:old?old.d:today(),t:old?old.t:nowTime(),wet:Math.round(eWetFrac*PACK[wf]),dry:raw[0],snack:raw[1],wf,df:old?old.df:data.dryFood});
+      if(!e.wet&&!e.dry&&!e.snack){$('eaErr').textContent='Beides auf „Nix“: Dann einfach nichts eintragen.';return}
       eaten=eaten.filter(x=>x.id!==eOrig);eaten.push(e);saveEaten();closeE();recalc()});
     // Neuer Tag ab Mitternacht: beim Zurückkehren in die App und jede Minute neu berechnen.
     let shownDay=today();const dayCheck=()=>{if(today()!==shownDay){shownDay=today();closeE();recalc()}};
@@ -443,7 +447,7 @@
     $('minus').addEventListener('click',()=>{data.snack=Math.max(0,data.snack-10);recalc()});
     $('plus').addEventListener('click',()=>{data.snack=Math.min(80,data.snack+10);recalc()});
     $('copy').addEventListener('click',async()=>{
-      const r=recalc();const rest=r.rest;const wn=data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM';const ev=todays().map(e=>'  '+e.t+' Uhr: '+[e.wet?e.wet+' g '+WETNAME[e.wf]:'',e.dry?e.dry+' g '+DRYNAME[e.df]:'',e.snack?e.snack+' g Quetschi':''].filter(Boolean).join(' + '));
+      const r=recalc();const rest=r.rest;const wn=data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM';const ev=todays().map(e=>'  '+[e.wet?wetText(e):'',e.dry?e.dry+' g '+DRYNAME[e.df]:'',e.snack?e.snack+' g Quetschi':''].filter(Boolean).join(' + '));
       const text=`Linas Futter heute (${dlabel(today())})\nTagesplan: ${r.wet} g ${wn} + ${r.dry} g ${r.nameA}${data.snack?' + '+data.snack+' g Quetschi':''} (ca. ${Math.round(r.total)} kcal bei ${kg(data.weight)} kg)\nGefressen:${ev.length?'\n'+ev.join('\n'):' noch nichts'}\nNoch übrig: ${rest.done?'nichts, Tagesziel erreicht':rest.wet+' g '+wn+' + '+rest.dry+' g '+r.nameA+(data.snack?' + '+rest.snack+' g Quetschi':'')+' (ca. '+Math.round(rest.kcal)+' kcal)'}\n(ohne gewohnte Leckerlis)`;
       try{await navigator.clipboard.writeText(text);$('toast').textContent='Tagesstand kopiert.'}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();$('toast').textContent=copied?'Tagesstand kopiert.':'Kopieren hier nicht verfügbar – die Mengen stehen oben.'}
     });
