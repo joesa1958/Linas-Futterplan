@@ -138,41 +138,8 @@
         </div>
       </section>
 
-      <section class="card" aria-labelledby="wet-h">
-        <h2 id="wet-h">1. Nassfutter auswählen</h2>
-        <p class="sub">Die Packungsgrößen sind bereits hinterlegt.</p>
-        <div class="segment" role="group" aria-label="Nassfuttersorte">
-          <button class="choice" type="button" data-food="romeo" aria-pressed="true"><b>ROMEO PREMIUM</b><small>150 g je Schale<br>ca.&nbsp;81&nbsp;kcal/100&nbsp;g</small><span class="est">kcal geschätzt</span></button>
-          <button class="choice" type="button" data-food="mjamjam" aria-pressed="false"><b>MjAMjAM</b><small>200 g je Dose<br>101&nbsp;kcal/100&nbsp;g</small></button>
-        </div>
-        <span class="label" id="portionLabel">Schalen pro Tag</span>
-        <div class="amounts" role="group" aria-labelledby="portionLabel">
-          <button class="chip" type="button" data-portions="0" aria-pressed="false">0</button>
-          <button class="chip" type="button" data-portions="0.5" aria-pressed="false">½</button>
-          <button class="chip" type="button" data-portions="1" aria-pressed="true">1</button>
-          <button class="chip" type="button" data-portions="1.5" aria-pressed="false">1½</button>
-          <button class="chip" type="button" data-portions="2" aria-pressed="false">2</button>
-        </div>
-        <p class="hint" id="wetSummary">1 Schale = 150 g Nassfutter pro Tag</p>
-      </section>
-
-      <section class="card" aria-labelledby="dry-h">
-        <h2 id="dry-h">2. BELCANDO Trockenfutter</h2>
-        <p class="sub">Sorte wählen – die Menge wird automatisch errechnet oder selbst festgelegt.</p>
-        <div class="segment dry" role="group" aria-label="Trockenfuttersorte">
-          <button class="choice" type="button" data-dry="fresh" aria-pressed="true"><b>Fresh Duck</b><small>&nbsp;<br>372&nbsp;kcal/100&nbsp;g</small></button>
-          <button class="choice" type="button" data-dry="fine" aria-pressed="false"><b>Finest Duck</b><small>Mini Adult XS–M<br>ca.&nbsp;394&nbsp;kcal/100&nbsp;g</small><span class="est">kcal aus Tabelle</span></button>
-        </div>
-        <label class="mode"><input type="radio" name="mode" value="auto" checked> Automatisch ergänzen (grammgenau aufs Tagesziel)</label>
-        <label class="mode"><input type="radio" name="mode" value="manual"> Menge selbst bestimmen</label>
-        <div class="manual" id="manualBox" hidden>
-          <label for="dryInput" class="small">Trockenfutter täglich</label>
-          <input id="dryInput" type="number" inputmode="numeric" min="0" max="400" step="1" value="70" aria-label="Trockenfutter in Gramm am Tag"><span>g</span>
-        </div>
-      </section>
-
       <section class="card" aria-labelledby="snack-h">
-        <h2 id="snack-h">3. Quetschi (optional)</h2>
+        <h2 id="snack-h">Quetschi (optional)</h2>
         <p class="sub">ROMEO Wild Roots, Reich an Innereien (ca. 83 kcal/100 g, geschätzt) – als Snack, nicht als vollwertiger Ersatz.</p>
         <div class="inline">
           <div><b>Zusätzliche Menge</b><div class="small">0 bis 80 g pro Tag</div></div>
@@ -245,7 +212,7 @@
     const $=id=>document.getElementById(id);
     const q=(selector)=>Array.from(document.querySelectorAll(selector));
     let data={food:'romeo',portions:1,dryFood:'fresh',mode:'auto',manualDry:70,snack:0,weight:8.3};
-    try {const raw=localStorage.getItem('lina-futterplan-v1');if(raw){const read=JSON.parse(raw);if(['romeo','mjamjam'].includes(read.food))data.food=read.food;if([0,.5,1,1.5,2].includes(Number(read.portions)))data.portions=Number(read.portions);if(['fresh','fine'].includes(read.dryFood))data.dryFood=read.dryFood;if(['auto','manual'].includes(read.mode))data.mode=read.mode;if(Number.isFinite(+read.manualDry))data.manualDry=Math.max(0,Math.min(400,Math.round(+read.manualDry)));if(Number.isFinite(+read.snack))data.snack=Math.max(0,Math.min(80,Math.round(+read.snack)));const w=parseKg(read.weight);if(w!==null)data.weight=w;}}catch(e){}
+    try {const raw=localStorage.getItem('lina-futterplan-v1');if(raw){const read=JSON.parse(raw);if(['romeo','mjamjam'].includes(read.food))data.food=read.food;if([0,.25,.5,.75,1,1.25,1.5,1.75,2].includes(Number(read.portions)))data.portions=Number(read.portions);if(['fresh','fine'].includes(read.dryFood))data.dryFood=read.dryFood;if(['auto','manual'].includes(read.mode))data.mode=read.mode;if(Number.isFinite(+read.manualDry))data.manualDry=Math.max(0,Math.min(400,Math.round(+read.manualDry)));if(Number.isFinite(+read.snack))data.snack=Math.max(0,Math.min(80,Math.round(+read.snack)));const w=parseKg(read.weight);if(w!==null)data.weight=w;}}catch(e){}
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(+v)?Math.round(+v):0));
     const fmt=(v)=>Math.round(v).toLocaleString('de-DE');
     const HKEY='lina-futterplan-gewicht';
@@ -362,18 +329,22 @@
     // Sorte für den Rest: heute gewählt, sonst die zuletzt gefressene Sorte, sonst der Plan.
     const lastOf=k=>{const l=todays().filter(e=>k==='wf'?e.wet>0:e.dry>0);return l.length?l[l.length-1][k]:null};
     const restWf=()=>rsel.d===today()?rsel.wf:(lastOf('wf')||data.food), restDf=()=>rsel.d===today()?rsel.df:(lastOf('df')||data.dryFood);
-    function setRest(k,v){rsel={d:today(),wf:restWf(),df:restDf(),wq:restWq()};rsel[k]=v;try{localStorage.setItem(RKEY,JSON.stringify(rsel))}catch(e){}recalc()}
+    function setRest(k,v){rsel={d:today(),wf:restWf(),df:restDf(),wq:restWq()};
+      // Gewählte Sorten gelten auch als Vorschlag für die nächsten Tage. Ist heute noch nichts gefressen, ist die Nassfutter-Menge der Tagesplan.
+      if(k==='wf')data.food=v;if(k==='df')data.dryFood=v;
+      if(k==='wq'&&todays().length===0){data.portions=v==null?data.portions:v;v=null}
+      rsel[k]=v;try{localStorage.setItem(RKEY,JSON.stringify(rsel))}catch(e){}recalc()}
     q('[data-rwf]').forEach(b=>b.addEventListener('click',()=>setRest('wf',b.dataset.rwf)));
     q('[data-rdf]').forEach(b=>b.addEventListener('click',()=>setRest('df',b.dataset.rdf)));
     // Nassfutter-Menge für den Rest: automatisch aus dem Plan, oder selbst gewählt (Anteil einer Schale/Dose). Nochmal tippen = wieder automatisch.
     const restWq=()=>rsel.d===today()&&rsel.wq!=null?rsel.wq:null;
-    q('[data-rq]').forEach(b=>b.addEventListener('click',()=>setRest('wq',restWq()===+b.dataset.rq?null:+b.dataset.rq)));
+    q('[data-rq]').forEach(b=>b.addEventListener('click',()=>setRest('wq',todays().length&&restWq()===+b.dataset.rq?null:+b.dataset.rq)));
     const packText=(g,wf)=>{const f=Math.round(g/PACK[wf]*4)/4;return f>0&&Math.abs(f*PACK[wf]-g)<=10?' ≈ '+(f>1?String(f).replace('.',',')+' ':FRAC[f]+' ')+(wf==='romeo'?(f>1?'Schalen':'Schale'):(f>1?'Dosen':'Dose')):''};
     let lastPlan=null;
     function renderToday(plan){
       lastPlan=plan;const r=restFor(plan);const list=todays();
       $('restDone').hidden=!r.done;const over=Math.round(r.eatenK-plan.dayGoal);$('restDone').textContent='✓ Tagesziel erreicht – heute nichts mehr nötig.'+(over>=5?' (ca. '+fmt(over)+' kcal darüber)':'');$('restLines').hidden=r.done;$('restKcal').hidden=r.done;$('restHint').hidden=r.done||list.length>0;
-      $('restWetName').textContent='Nassfutter'+packText(r.wet,r.wf);$('restWet').textContent=fmt(r.wet)+' g';q('[data-rq]').forEach(x=>x.setAttribute('aria-pressed',String(r.wq!=null&&+x.dataset.rq===r.wq)));q('[data-rwf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rwf===r.wf)));q('[data-rdf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rdf===r.df)));
+      $('restWetName').textContent='Nassfutter'+packText(r.wet,r.wf);$('restWet').textContent=fmt(r.wet)+' g';const shownQ=r.wq!=null?r.wq:(list.length===0?data.portions:null);q('[data-rq]').forEach(x=>x.setAttribute('aria-pressed',String(shownQ!=null&&+x.dataset.rq===shownQ)));q('[data-rwf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rwf===r.wf)));q('[data-rdf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rdf===r.df)));
       $('restDryName').textContent='Trockenfutter';$('restDry').textContent=fmt(r.dry)+' g';
       $('restSnackLine').hidden=data.snack===0;$('restSnack').textContent=fmt(r.snack)+' g';
       $('restKcal').textContent='ca. '+fmt(r.kcal)+' kcal'+(list.length?' (gefressen: ca. '+fmt(r.eatenK)+' kcal)':'');
@@ -422,20 +393,9 @@
       const snackCal=data.snack*ENERGY.snack;
       const dryEnergy=ENERGY[data.dryFood];
       const idealDry=(GOAL-wetCal-snackCal)/dryEnergy;
-      const dry=data.mode==='auto'?Math.max(0,Math.floor(idealDry)):data.manualDry;
+      const dry=Math.max(0,Math.floor(idealDry));
       const total=wetCal+dry*dryEnergy+snackCal;
       const nameA=DRYNAME[data.dryFood];
-      q('[data-food]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.food===data.food)));
-      q('[data-portions]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.portions)===data.portions)));
-      q('[data-dry]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.dry===data.dryFood)));
-      q('input[name=mode]').forEach(el=>el.checked=el.value===data.mode);
-      $('portionLabel').textContent=(data.food==='romeo'?'Schalen':'Dosen')+' pro Tag';
-      const singular=data.food==='romeo'?'Schale':'Dose';
-      const plural=data.food==='romeo'?'Schalen':'Dosen';
-      const portionName={0:'Keine Packung',.5:'½ '+singular,1:'1 '+singular,1.5:'1½ '+plural,2:'2 '+plural}[data.portions];
-      $('wetSummary').textContent=portionName+' = '+fmt(wet)+' g Nassfutter pro Tag';
-      $('manualBox').hidden=data.mode!=='manual';
-      $('dryInput').value=data.manualDry;
       $('snackInput').value=data.snack;
       $('summary').textContent=fmt(wet)+' g '+(data.food==='romeo'?'ROMEO':'MjAMjAM')+' + '+fmt(dry)+' g '+nameA+(data.snack?' + '+fmt(data.snack)+' g Quetschi':'')+' pro Tag';
       $('calories').textContent=fmt(total)+' kcal';
@@ -447,16 +407,10 @@
       if(Math.abs(diff)>20)warnings.push('Die gewählte Ration weicht deutlich vom Tagesziel ab.');
       $('notice').hidden=warnings.length===0; $('notice').textContent=warnings.join(' ');
       save();
-      const plan={wet,dry,total,nameA,dayGoal:data.mode==='auto'?GOAL:total};
+      const plan={wet,dry,total,nameA,dayGoal:GOAL};
       plan.rest=renderToday(plan);
       return plan;
     }
-    q('[data-food]').forEach(btn=>btn.addEventListener('click',()=>{data.food=btn.dataset.food;recalc()}));
-    q('[data-portions]').forEach(btn=>btn.addEventListener('click',()=>{data.portions=Number(btn.dataset.portions);recalc()}));
-    q('[data-dry]').forEach(btn=>btn.addEventListener('click',()=>{data.dryFood=btn.dataset.dry;recalc()}));
-    q('input[name=mode]').forEach(el=>el.addEventListener('change',()=>{data.mode=el.value;recalc()}));
-    $('dryInput').addEventListener('change',e=>{data.manualDry=clamp(e.target.value,0,400);recalc()});
-    $('dryInput').addEventListener('input',e=>{if(e.target.value!==''){data.manualDry=clamp(e.target.value,0,400);recalc()}});
     $('snackInput').addEventListener('change',e=>{data.snack=clamp(e.target.value,0,80);recalc()});
     $('snackInput').addEventListener('input',e=>{if(e.target.value!==''){data.snack=clamp(e.target.value,0,80);recalc()}});
     const canStore=(()=>{try{localStorage.setItem('lina-test','1');localStorage.removeItem('lina-test');return true}catch(e){return false}})();
