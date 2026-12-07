@@ -57,7 +57,7 @@
     .restkcal{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--green-dark)}
     .restdone{font-size:16px;font-weight:750;color:var(--green-dark);padding:4px 0}
     .eaten .hlist{margin-top:0}.eaten .hlist .d{white-space:normal;color:var(--ink)}.eaten .hlist .k{min-width:64px;text-align:right;font-size:12px;color:var(--muted)}
-    .quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.quick.five{grid-template-columns:repeat(5,1fr)}.quick.five button{font-size:17px;padding:10px 2px}.pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.pick button{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 4px;font-weight:700;font-size:14px}.rq{margin-top:6px}.rq button{font-size:15px!important;padding:6px 2px!important}.pick.small{margin-top:10px;margin-bottom:0}.pick.small button{padding:6px 4px;font-size:13px}.pick button[aria-pressed="true"],.quick button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}.hint2{font-size:12px;color:var(--muted);margin:0 0 6px}.mh2{font-size:13px;font-weight:800;color:var(--green-dark);margin:10px 0 6px}.mh2:first-child{margin-top:0}.dryrow{display:flex;align-items:center;gap:8px}.dryrow input{height:44px;width:96px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;text-align:center;background:#fff;color:var(--ink);font-family:inherit}.dryrow span{font-weight:700;color:var(--muted)}.dryrow button{margin-left:auto;border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:10px;padding:10px 16px;font-weight:700}.quick button{border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:10px;padding:8px 4px;font-weight:700;font-size:13px}
+    .quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.quick.five{grid-template-columns:repeat(5,1fr)}.quick.five button{font-size:17px;padding:10px 2px}.pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.pick button{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 4px;font-weight:700;font-size:14px}.rq{margin-top:6px}.rq button{font-size:15px!important;padding:6px 2px!important}.pick.small{margin-top:10px;margin-bottom:0}.pick.small button{padding:6px 4px;font-size:13px}.pick button[aria-pressed="true"],.quick button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}.hint2{font-size:12px;color:var(--muted);margin:0 0 6px}.eatbox{margin-top:4px}.mh2{font-size:13px;font-weight:800;color:var(--green-dark);margin:10px 0 6px}.mh2:first-child{margin-top:0}.dryrow{display:flex;align-items:center;gap:8px}.dryrow input{height:44px;width:96px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;text-align:center;background:#fff;color:var(--ink);font-family:inherit}.dryrow span{font-weight:700;color:var(--muted)}.dryrow button{margin-left:auto;border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:10px;padding:10px 16px;font-weight:700}.quick button{border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:10px;padding:8px 4px;font-weight:700;font-size:13px}
     .notice{background:#fff7ea;border:1px solid #efd9b7;color:#6c4a1b;padding:12px 13px;border-radius:13px;margin-top:12px;font-size:13px}
     .quiet{padding:0 3px 24px;font-size:12px;color:var(--muted)}
     .quiet p{margin:0 0 8px}
@@ -153,10 +153,7 @@
         <p class="summary" id="summary">Täglich: 150 g Nassfutter + 70 g Trockenfutter</p>
         <div class="today eaten first">
           <div class="mealhead">✓ Heute schon gefressen</div>
-          <ul class="hlist" id="eatList"></ul>
-          <p class="hint" id="eatEmpty">Noch nichts eingetragen.</p>
-          <button type="button" class="addbtn" id="eatAdd">＋ Gefressen eintragen</button>
-          <div class="editor" id="eatEdit" hidden>
+          <div class="eatbox">
             <div class="mh2">Nassfutter</div>
             <div class="pick"><button type="button" data-ewf="romeo">ROMEO</button><button type="button" data-ewf="mjamjam">MjAMjAM</button></div>
             <div class="hint2" id="eaWetLabel"></div>
@@ -165,8 +162,7 @@
             <div class="pick"><button type="button" data-edf="fresh">Fresh Duck</button><button type="button" data-edf="fine">Finest Duck</button></div>
             <div class="dryrow"><input type="number" inputmode="numeric" min="0" max="400" id="eaDry" autocomplete="off" placeholder="0" aria-label="Trockenfutter in Gramm"><span>g</span><button type="button" id="eaDryNix">0</button></div>
             <div id="eaSnackBox"><div class="mh2">Quetschi</div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="80" id="eaSnack" autocomplete="off" placeholder="0" aria-label="Quetschi in Gramm"><span>g</span></div></div>
-            <p class="err" id="eaErr"></p>
-            <div class="btns"><button type="button" class="save" id="eaSave">Speichern</button><button type="button" id="eaCancel">Abbrechen</button><button type="button" class="del" id="eaDel">Löschen</button></div>
+            <p class="restkcal" id="eaKcal"></p>
           </div>
         </div>
         <div class="today">
@@ -307,6 +303,7 @@
     function saveEaten(){const c=new Date(Date.now()-KEEP_DAYS*864e5);const cut=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');eaten=eaten.filter(e=>e.d>=cut);try{localStorage.setItem(EKEY,JSON.stringify(eaten))}catch(e){}}
     const eKcal=e=>e.wet*ENERGY[e.wf]+e.dry*ENERGY[e.df]+e.snack*ENERGY.snack;
     const nowTime=()=>{const t=new Date();return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')};
+    const eatenToday=()=>eaten.some(e=>e.d===today()&&eKcal(e)>=1);
     const todays=()=>eaten.filter(e=>e.d===today()).sort((a,b)=>a.t!==b.t?(a.t<b.t?-1:1):(a.id.length-b.id.length||(a.id<b.id?-1:1)));
     // Rest: Tagesziel minus Gefressenes (kcal). Noch nicht gefressene Nassfutter-Kalorien bleiben Nassfutter (in der gewählten Sorte), Trockenfutter füllt auf (abgerundet auf 1 g).
     function restFor(plan){
@@ -332,53 +329,48 @@
     function setRest(k,v){rsel={d:today(),wf:restWf(),df:restDf(),wq:restWq()};
       // Gewählte Sorten gelten auch als Vorschlag für die nächsten Tage. Ist heute noch nichts gefressen, ist die Nassfutter-Menge der Tagesplan.
       if(k==='wf')data.food=v;if(k==='df')data.dryFood=v;
-      if(k==='wq'&&todays().length===0){data.portions=v==null?data.portions:v;v=null}
+      if(k==='wq'&&!eatenToday()){data.portions=v==null?data.portions:v;v=null}
       rsel[k]=v;try{localStorage.setItem(RKEY,JSON.stringify(rsel))}catch(e){}recalc()}
     q('[data-rwf]').forEach(b=>b.addEventListener('click',()=>setRest('wf',b.dataset.rwf)));
     q('[data-rdf]').forEach(b=>b.addEventListener('click',()=>setRest('df',b.dataset.rdf)));
     // Nassfutter-Menge für den Rest: automatisch aus dem Plan, oder selbst gewählt (Anteil einer Schale/Dose). Nochmal tippen = wieder automatisch.
     const restWq=()=>rsel.d===today()&&rsel.wq!=null?rsel.wq:null;
-    q('[data-rq]').forEach(b=>b.addEventListener('click',()=>setRest('wq',todays().length&&restWq()===+b.dataset.rq?null:+b.dataset.rq)));
+    q('[data-rq]').forEach(b=>b.addEventListener('click',()=>setRest('wq',eatenToday()&&restWq()===+b.dataset.rq?null:+b.dataset.rq)));
     const packText=(g,wf)=>{const f=Math.round(g/PACK[wf]*4)/4;return f>0&&Math.abs(f*PACK[wf]-g)<=10?' ≈ '+(f>1?String(f).replace('.',',')+' ':FRAC[f]+' ')+(wf==='romeo'?(f>1?'Schalen':'Schale'):(f>1?'Dosen':'Dose')):''};
     let lastPlan=null;
     function renderToday(plan){
       lastPlan=plan;const r=restFor(plan);const list=todays();
-      $('restDone').hidden=!r.done;const over=Math.round(r.eatenK-plan.dayGoal);$('restDone').textContent='✓ Tagesziel erreicht – heute nichts mehr nötig.'+(over>=5?' (ca. '+fmt(over)+' kcal darüber)':'');$('restLines').hidden=r.done;$('restKcal').hidden=r.done;$('restHint').hidden=r.done||list.length>0;
-      $('restWetName').textContent='Nassfutter'+packText(r.wet,r.wf);$('restWet').textContent=fmt(r.wet)+' g';const shownQ=r.wq!=null?r.wq:(list.length===0?data.portions:null);q('[data-rq]').forEach(x=>x.setAttribute('aria-pressed',String(shownQ!=null&&+x.dataset.rq===shownQ)));q('[data-rwf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rwf===r.wf)));q('[data-rdf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rdf===r.df)));
+      $('restDone').hidden=!r.done;const over=Math.round(r.eatenK-plan.dayGoal);$('restDone').textContent='✓ Tagesziel erreicht – heute nichts mehr nötig.'+(over>=5?' (ca. '+fmt(over)+' kcal darüber)':'');$('restLines').hidden=r.done;$('restKcal').hidden=r.done;$('restHint').hidden=r.done||eatenToday();
+      $('restWetName').textContent='Nassfutter'+packText(r.wet,r.wf);$('restWet').textContent=fmt(r.wet)+' g';const shownQ=r.wq!=null?r.wq:(!eatenToday()?data.portions:null);q('[data-rq]').forEach(x=>x.setAttribute('aria-pressed',String(shownQ!=null&&+x.dataset.rq===shownQ)));q('[data-rwf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rwf===r.wf)));q('[data-rdf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rdf===r.df)));
       $('restDryName').textContent='Trockenfutter';$('restDry').textContent=fmt(r.dry)+' g';
       $('restSnackLine').hidden=data.snack===0;$('restSnack').textContent=fmt(r.snack)+' g';
-      $('restKcal').textContent='ca. '+fmt(r.kcal)+' kcal'+(list.length?' (gefressen: ca. '+fmt(r.eatenK)+' kcal)':'');
-      const ul=$('eatList');ul.innerHTML='';$('eatEmpty').hidden=list.length>0;
-      list.forEach(e=>{const parts=[];if(e.wet)parts.push(wetText(e));if(e.dry)parts.push(e.dry+' g '+DRYNAME[e.df]);if(e.snack)parts.push(e.snack+' g Quetschi');
-        const li=document.createElement('li');li.innerHTML='<span class="d"></span><span class="k"></span>';li.firstChild.textContent=parts.join(' + ');li.lastChild.textContent=fmt(eKcal(e))+' kcal';li.addEventListener('click',()=>openE(e));ul.append(li)});
+      $('restKcal').textContent='ca. '+fmt(r.kcal)+' kcal';
+      renderEat();
       return r}
-    let eOrig=null;
-    let eWetFrac=0;
-    function setWF(f){eWetFrac=f;q('[data-wf]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.wf===f)))}
-    let eWf='romeo',eDf='fresh';
-    function setEWf(v){eWf=v;q('[data-ewf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ewf===v)));$('eaWetLabel').textContent='Anteil einer '+(v==='romeo'?'Schale':'Dose')+' à '+PACK[v]+' g:'}
-    function setEDf(v){eDf=v;q('[data-edf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.edf===v)))}
-    q('[data-ewf]').forEach(b=>b.addEventListener('click',()=>setEWf(b.dataset.ewf)));
-    q('[data-edf]').forEach(b=>b.addEventListener('click',()=>setEDf(b.dataset.edf)));
-    function openE(e){eOrig=e?e.id:null;$('eaErr').textContent='';$('eaDel').hidden=!e;
-      setEWf(e?e.wf:restWf());setEDf(e?e.df:restDf());
-      $('eaSnackBox').hidden=!(data.snack>0||(e&&e.snack>0));
-      setWF(e?Math.round(e.wet/PACK[e.wf]*4)/4:0);$('eaDry').value=e&&e.dry?e.dry:'';$('eaSnack').value=e&&e.snack?e.snack:'';
-      $('eatEdit').hidden=false;$('eatAdd').hidden=true;$('eatEdit').scrollIntoView({block:'nearest',behavior:'smooth'})}
-    function closeE(){$('eatEdit').hidden=true;$('eatAdd').hidden=false;eOrig=null}
-    q('[data-wf]').forEach(b=>b.addEventListener('click',()=>setWF(+b.dataset.wf)));
-    $('eaDryNix').addEventListener('click',()=>{$('eaDry').value=''});
-    $('eatAdd').addEventListener('click',()=>openE(null));
-    $('eaCancel').addEventListener('click',closeE);
-    $('eaDel').addEventListener('click',()=>{eaten=eaten.filter(x=>x.id!==eOrig);saveEaten();closeE();recalc()});
-    $('eaSave').addEventListener('click',()=>{const raw=['eaDry','eaSnack'].map(id=>$(id).value.trim());
-      if(raw.some(v=>v!==''&&!(+v>=0))){$('eaErr').textContent='Bitte beim Trockenfutter nur Gramm als ganze Zahl eingeben.';return}
-      const old=eaten.find(x=>x.id===eOrig);const wf=eWf;
-      const e=cleanEat({id:eOrig||Date.now().toString(36),d:old?old.d:today(),t:old?old.t:nowTime(),wet:Math.round(eWetFrac*PACK[wf]),dry:raw[0],snack:raw[1],wf,df:eDf});
-      if(!e.wet&&!e.dry&&!e.snack){$('eaErr').textContent='Beides auf 0: Dann einfach nichts eintragen.';return}
-      eaten=eaten.filter(x=>x.id!==eOrig);eaten.push(e);saveEaten();closeE();recalc()});
+    // „Heute schon gefressen“: ein Tagesstand (Summe des Tages), Änderungen wirken sofort.
+    function dayRec(){const l=todays();
+      if(l.length===1)return l[0];
+      const r={id:'tag',d:today(),t:'00:00',wf:restWf(),df:restDf(),wet:0,dry:0,snack:0};
+      if(l.length>1){l.forEach(e=>{if(e.wet)r.wf=e.wf;if(e.dry)r.df=e.df});l.forEach(e=>{r.wet+=e.wet*ENERGY[e.wf]/ENERGY[r.wf];r.dry+=e.dry*ENERGY[e.df]/ENERGY[r.df];r.snack+=e.snack});
+        r.wet=Math.round(r.wet);r.dry=Math.round(r.dry);eaten=eaten.filter(e=>e.d!==today());eaten.push(r);saveEaten()}
+      return r}
+    function setDay(k,v){const r=dayRec();const n=Object.assign({},r,{[k]:v});eaten=eaten.filter(e=>e.d!==today());eaten.push(cleanEat(n));saveEaten();recalc()}
+    function renderEat(){const r=dayRec();
+      q('[data-ewf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ewf===r.wf)));q('[data-edf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.edf===r.df)));
+      $('eaWetLabel').textContent='Anteil einer '+(r.wf==='romeo'?'Schale':'Dose')+' à '+PACK[r.wf]+' g:';
+      const f=r.wet/PACK[r.wf];q('[data-wf]').forEach(x=>x.setAttribute('aria-pressed',String(Math.abs(+x.dataset.wf*PACK[r.wf]-r.wet)<1)));
+      if(document.activeElement!==$('eaDry'))$('eaDry').value=r.dry?r.dry:'';
+      if(document.activeElement!==$('eaSnack'))$('eaSnack').value=r.snack?r.snack:'';
+      $('eaSnackBox').hidden=!(data.snack>0||r.snack>0);
+      const k=eKcal(r);$('eaKcal').textContent=k>=1?'Gefressen: ca. '+fmt(k)+' kcal':'Noch nichts gefressen.'}
+    q('[data-ewf]').forEach(b=>b.addEventListener('click',()=>{const r=dayRec();setDay('wet',Math.round(r.wet/PACK[r.wf]*PACK[b.dataset.ewf]));setDay('wf',b.dataset.ewf)}));
+    q('[data-edf]').forEach(b=>b.addEventListener('click',()=>setDay('df',b.dataset.edf)));
+    q('[data-wf]').forEach(b=>b.addEventListener('click',()=>setDay('wet',Math.round(+b.dataset.wf*PACK[dayRec().wf]))));
+    $('eaDryNix').addEventListener('click',()=>{$('eaDry').value='';setDay('dry',0)});
+    $('eaDry').addEventListener('input',e=>setDay('dry',g0(e.target.value)));
+    $('eaSnack').addEventListener('input',e=>setDay('snack',Math.min(80,g0(e.target.value))));
     // Neuer Tag ab Mitternacht: beim Zurückkehren in die App und jede Minute neu berechnen.
-    let shownDay=today();const dayCheck=()=>{if(today()!==shownDay){shownDay=today();closeE();recalc()}};
+    let shownDay=today();const dayCheck=()=>{if(today()!==shownDay){shownDay=today();recalc()}};
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});setInterval(dayCheck,60000);
     function save(){try{localStorage.setItem('lina-futterplan-v1',JSON.stringify(data))}catch(e){}}
     function recalc(){
