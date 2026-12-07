@@ -150,7 +150,7 @@
 
       <section class="result" aria-live="polite" aria-labelledby="res-h">
         <h2 id="res-h">Linas Fütterungsplan</h2>
-        <p class="summary" id="summary">Täglich: 150 g Nassfutter + 70 g Trockenfutter</p>
+        <p class="summary" id="summary">Tagesziel: ca. 385 kcal</p>
         <div class="today eaten first">
           <div class="mealhead">✓ Heute schon gefressen</div>
           <div class="eatbox">
@@ -178,7 +178,6 @@
           <p class="restkcal" id="restKcal">ca. 385 kcal</p>
           <p class="hint" id="restHint">Bei zwei Mahlzeiten: jetzt ungefähr die Hälfte davon.</p>
         </div>
-        <div class="kcal"><div class="small">Tagesplan gesamt: <b id="calories">382 kcal</b></div><div class="difference" id="difference">ca. 6 kcal unter dem Ziel</div></div>
         <div class="notice" id="notice" hidden></div>
         <p id="storeState" class="store"></p>
       </section>
@@ -381,14 +380,11 @@
       const total=wetCal+dry*dryEnergy+snackCal;
       const nameA=DRYNAME[data.dryFood];
       $('snackInput').value=data.snack;
-      $('summary').textContent=fmt(wet)+' g '+(data.food==='romeo'?'ROMEO':'MjAMjAM')+' + '+fmt(dry)+' g '+nameA+(data.snack?' + '+fmt(data.snack)+' g Quetschi':'')+' pro Tag';
-      $('calories').textContent=fmt(total)+' kcal';
+      $('summary').textContent='Tagesziel: ca. '+fmt(GOAL)+' kcal bei '+kg(data.weight)+' kg';
       const diff=Math.round(total-GOAL);
-      $('difference').textContent=Math.abs(diff)<1?'Genau am Tagesziel':('ca. '+fmt(Math.abs(diff))+' kcal '+(diff>0?'über':'unter')+' dem Ziel');
       const warnings=[];
       if(idealDry<0)warnings.push('Das Nassfutter und der Quetschi liefern bereits mehr Kalorien als das Tagesziel. Deshalb wird kein zusätzliches Trockenfutter berechnet.');
       if(snackCal>GOAL*.10)warnings.push('Der Quetschi überschreitet ungefähr 10 % der täglichen Zielkalorien. Bitte nur gelegentlich als Snack verwenden.');
-      if(Math.abs(diff)>20)warnings.push('Die gewählte Ration weicht deutlich vom Tagesziel ab.');
       $('notice').hidden=warnings.length===0; $('notice').textContent=warnings.join(' ');
       save();
       const plan={wet,dry,total,nameA,dayGoal:GOAL};
