@@ -48,9 +48,9 @@
     .result .summary{margin:0 0 15px;font-size:14px;color:#395e4e}
     .mealhead{font-size:13px;letter-spacing:.02em;color:var(--green-dark);font-weight:800;margin-bottom:12px}
     .kcal{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:13px;margin-top:15px;border-top:1px solid #c8ddcf}
-    .kcal .big{font-size:25px;letter-spacing:-.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--green-dark)}
+    .kcal b{color:var(--green-dark)}
     .difference{color:#4d6b58;font-size:12px;text-align:right}
-    .today{background:#fff;border:1px solid #dbe9dd;border-radius:14px;padding:14px 12px;margin-top:10px}
+    .today.first{margin-top:0}.today{background:#fff;border:1px solid #dbe9dd;border-radius:14px;padding:14px 12px;margin-top:10px}
     .today .line{display:flex;justify-content:space-between;align-items:baseline;gap:7px;margin:6px 0}
     .today .line strong{font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
     .today .line span{font-size:14px;color:var(--muted)}
@@ -71,7 +71,7 @@
     .wordmark .w2{display:block;font-size:36px;font-weight:800;letter-spacing:-.6px;margin-top:2px}
     .est{display:inline-block;margin-top:5px;font-size:11px;font-weight:750;color:var(--amber);background:#fff7ea;border:1px solid #efd9b7;border-radius:999px;padding:2px 7px}
     .bkbtns{display:flex;gap:8px;margin-top:10px}.bkbtns .histbtn{margin-top:0}.bkstate{margin:10px 0 0;font-size:13px;color:var(--green-dark)}.bkstate.warn{color:#6c4a1b}
-    .store{margin:4px 0 0;font-size:12px;text-align:center}.store.ok{color:var(--green-dark)}.store.warn{color:#6c4a1b}
+    .store{margin:12px 0 0;font-size:12px;text-align:center}.store.ok{color:var(--green-dark)}.store.warn{color:#6c4a1b}
     .histbtn{margin-top:12px;width:100%;border:1.5px solid var(--line);background:#fff;color:var(--green-dark);border-radius:12px;padding:11px;font-weight:750;font-size:14px}
     .history{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
     .history svg{width:100%;height:auto;display:block}
@@ -184,18 +184,7 @@
       <section class="result" aria-live="polite" aria-labelledby="res-h">
         <h2 id="res-h">Linas Fütterungsplan</h2>
         <p class="summary" id="summary">Täglich: 150 g Nassfutter + 70 g Trockenfutter</p>
-        <div class="today">
-          <div class="mealhead">🍽️ Noch übrig heute</div>
-          <div id="restDone" class="restdone" hidden>✓ Tagesziel erreicht – heute nichts mehr nötig.</div>
-          <div id="restLines">
-            <div class="line"><span id="restWetName">Nassfutter</span><strong id="restWet">150 g</strong></div>
-            <div class="line"><span id="restDryName">Fresh Duck</span><strong id="restDry">70 g</strong></div>
-            <div class="line" id="restSnackLine" hidden><span>Quetschi</span><strong id="restSnack">0 g</strong></div>
-          </div>
-          <p class="restkcal" id="restKcal">ca. 385 kcal</p>
-          <p class="hint" id="restHint">Bei zwei Mahlzeiten: jetzt ungefähr die Hälfte davon.</p>
-        </div>
-        <div class="today eaten">
+        <div class="today eaten first">
           <div class="mealhead">✓ Heute schon gefressen</div>
           <ul class="hlist" id="eatList"></ul>
           <p class="hint" id="eatEmpty">Noch nichts eingetragen.</p>
@@ -210,10 +199,19 @@
             <div class="btns"><button type="button" class="save" id="eaSave">Speichern</button><button type="button" id="eaCancel">Abbrechen</button><button type="button" class="del" id="eaDel">Löschen</button></div>
           </div>
         </div>
-        <div class="kcal"><div><div class="small">Tagesplan gesamt</div><div class="big" id="calories">382 kcal</div></div><div class="difference" id="difference">ca. 6 kcal unter dem Ziel</div></div>
+        <div class="today">
+          <div class="mealhead">🍽️ Noch übrig heute</div>
+          <div id="restDone" class="restdone" hidden>✓ Tagesziel erreicht – heute nichts mehr nötig.</div>
+          <div id="restLines">
+            <div class="line"><span id="restWetName">Nassfutter</span><strong id="restWet">150 g</strong></div>
+            <div class="line"><span id="restDryName">Fresh Duck</span><strong id="restDry">70 g</strong></div>
+            <div class="line" id="restSnackLine" hidden><span>Quetschi</span><strong id="restSnack">0 g</strong></div>
+          </div>
+          <p class="restkcal" id="restKcal">ca. 385 kcal</p>
+          <p class="hint" id="restHint">Bei zwei Mahlzeiten: jetzt ungefähr die Hälfte davon.</p>
+        </div>
+        <div class="kcal"><div class="small">Tagesplan gesamt: <b id="calories">382 kcal</b></div><div class="difference" id="difference">ca. 6 kcal unter dem Ziel</div></div>
         <div class="notice" id="notice" hidden></div>
-        <button class="action" type="button" id="copy">Tagesstand kopieren</button>
-        <div class="toast" id="toast" role="status"></div>
         <p id="storeState" class="store"></p>
       </section>
       <section class="card" aria-labelledby="bk-h">
@@ -446,11 +444,6 @@
     $('wPlus').addEventListener('click',()=>{data.weight=Math.min(W_MAX,Math.round(data.weight*10+1)/10);recalc();logWeight()});
     $('minus').addEventListener('click',()=>{data.snack=Math.max(0,data.snack-10);recalc()});
     $('plus').addEventListener('click',()=>{data.snack=Math.min(80,data.snack+10);recalc()});
-    $('copy').addEventListener('click',async()=>{
-      const r=recalc();const rest=r.rest;const wn=data.food==='romeo'?'ROMEO PREMIUM':'MjAMjAM';const ev=todays().map(e=>'  '+[e.wet?wetText(e):'',e.dry?e.dry+' g '+DRYNAME[e.df]:'',e.snack?e.snack+' g Quetschi':''].filter(Boolean).join(' + '));
-      const text=`Linas Futter heute (${dlabel(today())})\nTagesplan: ${r.wet} g ${wn} + ${r.dry} g ${r.nameA}${data.snack?' + '+data.snack+' g Quetschi':''} (ca. ${Math.round(r.total)} kcal bei ${kg(data.weight)} kg)\nGefressen:${ev.length?'\n'+ev.join('\n'):' noch nichts'}\nNoch übrig: ${rest.done?'nichts, Tagesziel erreicht':rest.wet+' g '+wn+' + '+rest.dry+' g '+r.nameA+(data.snack?' + '+rest.snack+' g Quetschi':'')+' (ca. '+Math.round(rest.kcal)+' kcal)'}\n(ohne gewohnte Leckerlis)`;
-      try{await navigator.clipboard.writeText(text);$('toast').textContent='Tagesstand kopiert.'}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();$('toast').textContent=copied?'Tagesstand kopiert.':'Kopieren hier nicht verfügbar – die Mengen stehen oben.'}
-    });
     // Datensicherung: alle Daten als JSON-Datei exportieren bzw. von einer solchen Datei wiederherstellen.
     const BKEY='lina-futterplan-sicherung';
     const fmtDate=iso=>new Date(iso).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
