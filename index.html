@@ -123,18 +123,8 @@
         </div>
       </section>
 
-      <section class="card" aria-labelledby="snack-h">
-        <h2 id="snack-h">Quetschi (optional)</h2>
-        <p class="sub">ROMEO Wild Roots, Reich an Innereien (ca. 83 kcal/100 g, geschätzt) – als Snack, nicht als vollwertiger Ersatz.</p>
-        <div class="inline">
-          <div><b>Zusätzliche Menge</b><div class="small">0 bis 80 g pro Tag</div></div>
-          <div class="stepper"><button type="button" id="minus" aria-label="10 Gramm weniger">−</button><label class="visually-hidden" for="snackInput">Quetschi in Gramm</label><input type="number" id="snackInput" inputmode="numeric" min="0" max="80" step="1" value="0"><button type="button" id="plus" aria-label="10 Gramm mehr">+</button></div>
-        </div>
-        <p class="hint">Die Quetschi-Kalorien werden bei der Trockenfutterberechnung berücksichtigt. Andere gewohnte Leckerlis bleiben außerhalb der Rechnung.</p>
-      </section>
-
       <section class="result" aria-live="polite" aria-labelledby="res-h">
-        <h2 id="res-h">Linas Fütterungsplan</h2>
+        <h2 id="res-h">Linas Futter heute</h2>
         <div class="today eaten first">
           <div class="mealhead">✓ Heute schon gefressen</div>
           <div class="eatbox">
@@ -144,7 +134,7 @@
             <div class="quick five"><button type="button" data-ew="mjamjam" data-q="1">1</button><button type="button" data-ew="mjamjam" data-q="0.75">¾</button><button type="button" data-ew="mjamjam" data-q="0.5">½</button><button type="button" data-ew="mjamjam" data-q="0.25">¼</button><button type="button" data-ew="mjamjam" data-q="0">0</button></div>
             <div class="mh2">Fresh Duck</div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="400" data-ed="fresh" autocomplete="off" placeholder="0" aria-label="Fresh Duck in Gramm"><span>g</span><button type="button" data-ed0="fresh">0</button></div>
             <div class="mh2">Finest Duck</div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="400" data-ed="fine" autocomplete="off" placeholder="0" aria-label="Finest Duck in Gramm"><span>g</span><button type="button" data-ed0="fine">0</button></div>
-            <div id="eaSnackBox"><div class="mh2">Quetschi</div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="80" id="eaSnack" autocomplete="off" placeholder="0" aria-label="Quetschi in Gramm"><span>g</span></div></div>
+            <div id="eaSnackBox"><div class="mh2">Quetschi <span class="hint2">(ROMEO Wild Roots, nur als Snack)</span></div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="80" id="eaSnack" autocomplete="off" placeholder="0" aria-label="Quetschi in Gramm"><span>g</span></div></div>
             <p class="restkcal" id="eaKcal"></p>
           </div>
         </div>
@@ -188,7 +178,7 @@
     const parseKg=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?Math.round(Math.min(W_MAX,Math.max(W_MIN,n))*10)/10:null};
     const $=id=>document.getElementById(id);
     const q=(selector)=>Array.from(document.querySelectorAll(selector));
-    let data={food:'romeo',portions:1,dryFood:'fresh',mode:'auto',manualDry:70,snack:0,weight:8.3};
+    let data={food:'romeo',portions:1,dryFood:'fresh',snack:0,weight:8.3};
     try {const raw=localStorage.getItem('lina-futterplan-v1');if(raw){const read=JSON.parse(raw);if(['romeo','mjamjam'].includes(read.food))data.food=read.food;if([0,.25,.5,.75,1,1.25,1.5,1.75,2].includes(Number(read.portions)))data.portions=Number(read.portions);if(['fresh','fine'].includes(read.dryFood))data.dryFood=read.dryFood;if(['auto','manual'].includes(read.mode))data.mode=read.mode;if(Number.isFinite(+read.manualDry))data.manualDry=Math.max(0,Math.min(400,Math.round(+read.manualDry)));if(Number.isFinite(+read.snack))data.snack=Math.max(0,Math.min(80,Math.round(+read.snack)));const w=parseKg(read.weight);if(w!==null)data.weight=w;}}catch(e){}
     const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(+v)?Math.round(+v):0));
     const fmt=(v)=>Math.round(v).toLocaleString('de-DE');
@@ -337,7 +327,6 @@
       q('[data-ew]').forEach(x=>x.setAttribute('aria-pressed',String(Math.abs(+x.dataset.q*PACK[x.dataset.ew]-r[x.dataset.ew])<1)));
       q('[data-ed]').forEach(x=>{if(document.activeElement!==x)x.value=r[x.dataset.ed]?r[x.dataset.ed]:''});
       if(document.activeElement!==$('eaSnack'))$('eaSnack').value=r.snack?r.snack:'';
-      $('eaSnackBox').hidden=!(data.snack>0||r.snack>0);
       const k=eKcal(r);$('eaKcal').textContent=k>=1?'Gefressen: ca. '+fmt(k)+' kcal':'Noch nichts gefressen.'}
     q('[data-ew]').forEach(b=>b.addEventListener('click',()=>setDay(b.dataset.ew,Math.round(+b.dataset.q*PACK[b.dataset.ew]))));
     q('[data-ed]').forEach(x=>x.addEventListener('input',()=>setDay(x.dataset.ed,g0(x.value))));
@@ -356,24 +345,21 @@
       if(document.activeElement!==$('weightInput'))$('weightInput').value=kg(data.weight);
       const wet=data.portions*PACK[data.food];
       const wetCal=wet*ENERGY[data.food];
-      const snackCal=data.snack*ENERGY.snack;
+      data.snack=0;const snackCal=0;
       const dryEnergy=ENERGY[data.dryFood];
       const idealDry=(GOAL-wetCal-snackCal)/dryEnergy;
       const dry=Math.max(0,Math.floor(idealDry));
       const total=wetCal+dry*dryEnergy+snackCal;
       const nameA=DRYNAME[data.dryFood];
-      $('snackInput').value=data.snack;
       const warnings=[];
-      if(idealDry<0)warnings.push('Das Nassfutter und der Quetschi liefern bereits mehr Kalorien als das Tagesziel. Deshalb wird kein zusätzliches Trockenfutter berechnet.');
-      if(snackCal>GOAL*.10)warnings.push('Der Quetschi überschreitet ungefähr 10 % der täglichen Zielkalorien. Bitte nur gelegentlich als Snack verwenden.');
+      if(idealDry<0)warnings.push('Das gewählte Nassfutter liefert bereits mehr Kalorien als das Tagesziel. Deshalb wird kein Trockenfutter berechnet.');
+      if(dayRec().snack*ENERGY.snack>GOAL*.10)warnings.push('Der Quetschi überschreitet ungefähr 10 % der täglichen Zielkalorien. Bitte nur gelegentlich als Snack verwenden.');
       $('notice').hidden=warnings.length===0; $('notice').textContent=warnings.join(' ');
       save();
       const plan={wet,dry,total,nameA,dayGoal:GOAL};
       plan.rest=renderToday(plan);
       return plan;
     }
-    $('snackInput').addEventListener('change',e=>{data.snack=clamp(e.target.value,0,80);recalc()});
-    $('snackInput').addEventListener('input',e=>{if(e.target.value!==''){data.snack=clamp(e.target.value,0,80);recalc()}});
     const canStore=(()=>{try{localStorage.setItem('lina-test','1');localStorage.removeItem('lina-test');return true}catch(e){return false}})();
     $('storeState').hidden=canStore;$('storeState').textContent=canStore?'':'⚠︎ In dieser Ansicht kann der Browser nichts speichern. Auf der veröffentlichten Seite (Safari bzw. Home-Bildschirm) klappt es.';
     $('storeState').className=canStore?'store ok':'store warn';
@@ -382,8 +368,6 @@
     $('weightInput').addEventListener('blur',e=>{e.target.value=kg(data.weight)});
     $('wMinus').addEventListener('click',()=>{data.weight=Math.max(W_MIN,Math.round(data.weight*10-1)/10);recalc();logWeight()});
     $('wPlus').addEventListener('click',()=>{data.weight=Math.min(W_MAX,Math.round(data.weight*10+1)/10);recalc();logWeight()});
-    $('minus').addEventListener('click',()=>{data.snack=Math.max(0,data.snack-10);recalc()});
-    $('plus').addEventListener('click',()=>{data.snack=Math.min(80,data.snack+10);recalc()});
     // Datensicherung: alle Daten als JSON-Datei exportieren bzw. von einer solchen Datei wiederherstellen.
     const BKEY='lina-futterplan-sicherung';
     const fmtDate=iso=>new Date(iso).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
