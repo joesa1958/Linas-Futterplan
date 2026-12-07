@@ -150,7 +150,6 @@
 
       <section class="result" aria-live="polite" aria-labelledby="res-h">
         <h2 id="res-h">Linas Fütterungsplan</h2>
-        <p class="summary" id="summary">Tagesziel: ca. 385 kcal</p>
         <div class="today eaten first">
           <div class="mealhead">✓ Heute schon gefressen</div>
           <div class="eatbox">
@@ -380,7 +379,6 @@
       const total=wetCal+dry*dryEnergy+snackCal;
       const nameA=DRYNAME[data.dryFood];
       $('snackInput').value=data.snack;
-      $('summary').textContent='Tagesziel: ca. '+fmt(GOAL)+' kcal bei '+kg(data.weight)+' kg';
       const diff=Math.round(total-GOAL);
       const warnings=[];
       if(idealDry<0)warnings.push('Das Nassfutter und der Quetschi liefern bereits mehr Kalorien als das Tagesziel. Deshalb wird kein zusätzliches Trockenfutter berechnet.');
