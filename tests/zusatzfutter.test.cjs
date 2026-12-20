@@ -57,12 +57,23 @@ const key='lina-futterplan-gefressen';
  // Alte Tagesdaten ohne Zusatz und historische Einträge mit Zusatz laden.
  const ss=new Map([[key,JSON.stringify([{d:t.today(),romeo:50,fresh:30,snack:1},{d:t.today(),extraKcal:5},{d:t.today(),extraKcal:7}])]]);
  a=boot(html,ss);t=a.t;ok('Alte und gemischte Einträge konsolidiert',t.dayRec().extraKcal===12&&t.dayRec().romeo===50&&t.dayRec().fresh===30);
+ // V26: jede Reset-Taste ändert nur ihr eigenes Feld und berechnet neu.
+ a=boot();t=a.t;t.data.weight=8.2;t.setDay('romeo',75);t.setDay('mjamjam',50);t.setDay('fresh',20);t.setDay('fine',10);t.setDay('snack',8);t.setDay('extraKcal',40);
+ const cases=[['fresh',3.72,a.doc.querySelectorAll('[data-ed0="fresh"]')[0]],['fine',3.94,a.doc.querySelectorAll('[data-ed0="fine"]')[0]],['snack',.83,a.el('eaSnack0')],['extraKcal',1,a.el('eaExtra0')]];
+ for(const [field,energy,button] of cases){
+   const before={...t.dayRec()}, old=t.recalc().rest.eatenK;
+   a.doc.activeElement=null;await button.emit('click');
+   const after=t.dayRec(),rest=t.recalc().rest;
+   ok('Reset '+field+': nur zugehöriger Wert null',after[field]===0&&Object.keys(before).filter(k=>k!==field).every(k=>before[k]===after[k]));
+   ok('Reset '+field+': kcal neu berechnet',Math.abs(old-rest.eatenK-before[field]*energy)<1e-8);
+   ok('Reset '+field+': Speicherung',JSON.parse(a.store.get(key))[0][field]===0);
+ }
  // Vergleich der kompletten Restberechnung gegen produktive Referenz ohne Zusatz.
  if(baseline){for(const w of [7.9,8.2,8.3,9.5])for(const food of ['romeo','mjamjam'])for(const dryFood of ['fresh','fine'])for(const portions of [0,.5,1,1.5,2]){
    const settings={food,dryFood,portions,weight:w};const ds=[{d:t.today(),romeo:37,mjamjam:50,fresh:13,fine:8,snack:7}];
    const seed=()=>new Map([['lina-futterplan-v1',JSON.stringify(settings)],[key,JSON.stringify(ds)]]);
    const old=boot(baseline,seed()).t.recalc().rest, newer=boot(html,seed()).t.recalc().rest;
    assert.equal(JSON.stringify(newer),JSON.stringify(old));
- }ok('80 Vergleichsfälle Restberechnung V24/V25 ohne Zusatz exakt identisch',true)}
+ }ok('80 Vergleichsfälle Restberechnung Basis/Entwicklung ohne Zusatz exakt identisch',true)}
  console.log('SUMME:',count,'Prüfgruppen bestanden');
 })().catch(e=>{console.error(e);process.exitCode=1});
