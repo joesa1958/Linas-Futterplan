@@ -20,6 +20,14 @@ Unter „Heute schon gefressen“: zusätzliches Futter als Summe der heute zus�
 - JavaScript-Syntax: App durch VM ausgeführt; Service Worker per node --check geprüft.
 - Browser-Testskript erstellt (Playwright); lokale Ausführung blockiert, da Chromium-Binärdatei fehlt. Kein automatisierter echter Browser-, Service-Worker-Offline- oder iOS-Gerätetest als bestanden gewertet.
 
+## Zusätzliche manuelle Browserprüfung
+- Tatsächliche Test-URL des Programmcommits e33d99b1ec4f4ec364d94787e81c1ffb6b25d805 im Cloud-Chrome geöffnet; App und neues Feld sichtbar.
+- 75 kcal eingetragen: Anzeige 75 kcal gefressen, Rest von 374 auf 300 kcal und Trockenfutter von 68 auf 48 g reduziert (Rundung auf volle Gramm).
+- Neuladen: 75 kcal und reduzierte Restmenge erhalten.
+- Null-Taste: Zusatz gelöscht und ursprüngliche Restmenge wiederhergestellt.
+- 4/4 manuelle Smoke-Prüfungen bestanden; iOS/Safari und Offline-Service-Worker bleiben offen.
+- GitHub-Vergleich: nur index.html, sw.js und Prüfdateien geändert; main und Sicherungsbranch stehen weiterhin auf V24. Testdaten wurden ausschließlich auf der separaten Preview-Domain erfasst.
+
 ## Reproduktion
 `git show 7d04fa89591d3f8dec4bba97800df7ab254102f9:index.html > /tmp/lina-v24.html`
 `BASELINE=/tmp/lina-v24.html node tests/zusatzfutter.test.cjs`
