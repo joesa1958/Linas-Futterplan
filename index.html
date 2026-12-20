@@ -135,6 +135,10 @@
             <div class="mh2">Fresh Duck</div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="400" data-ed="fresh" autocomplete="off" placeholder="0" aria-label="Fresh Duck in Gramm"><span>g</span><button type="button" data-ed0="fresh">0</button></div>
             <div class="mh2">Finest Duck</div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="400" data-ed="fine" autocomplete="off" placeholder="0" aria-label="Finest Duck in Gramm"><span>g</span><button type="button" data-ed0="fine">0</button></div>
             <div id="eaSnackBox"><div class="mh2">Quetschi <span class="hint2">(ROMEO Wild Roots, nur als Snack)</span></div><div class="dryrow"><input type="number" inputmode="numeric" min="0" max="80" id="eaSnack" autocomplete="off" placeholder="0" aria-label="Quetschi in Gramm"><span>g</span></div></div>
+            <div class="mh2"><label for="eaExtra">Zusätzliches Futter</label> <span class="hint2">(z. B. Ei, Leckerlis)</span></div>
+            <p class="hint2" id="eaExtraHint">Zusätzliche kcal insgesamt heute, ohne oben erfasstes Futter.</p>
+            <div class="dryrow"><input type="text" inputmode="numeric" id="eaExtra" aria-label="Zusätzliches Futter in kcal" autocomplete="off" placeholder="0" aria-describedby="eaExtraHint eaExtraErr"><span>kcal</span><button type="button" id="eaExtra0" style="font-size:13px" aria-label="Zusätzliches Futter auf 0 kcal setzen">Reset</button></div>
+            <p class="hint2" id="eaExtraErr" role="status" hidden></p>
             <p class="restkcal" id="eaKcal"></p>
           </div>
         </div>
@@ -271,11 +275,13 @@
     const g0=v=>Math.max(0,Math.min(400,Math.round(+v)||0));
     // Ein Tagesstand je Tag: Gramm je Sorte. Alte Einträge (eine Sorte je Eintrag) werden umgerechnet.
     const KINDS=['romeo','mjamjam','fresh','fine'];
-    const cleanEat=e=>{if(!e||!/^\d{4}-\d{2}-\d{2}$/.test(e.d))return null;const r={d:e.d,romeo:0,mjamjam:0,fresh:0,fine:0,snack:Math.min(80,g0(e.snack))};
+    // Sonstiges Futter wird als Tagesgesamtwert in kcal (nicht Gramm) gespeichert.
+    const extraValue=v=>{const s=String(v??'').trim();return s===''?0:/^\d{1,4}$/.test(s)?Number(s):null};
+    const cleanEat=e=>{if(!e||!/^\d{4}-\d{2}-\d{2}$/.test(e.d))return null;const r={d:e.d,romeo:0,mjamjam:0,fresh:0,fine:0,snack:Math.min(80,g0(e.snack)),extraKcal:extraValue(e.extraKcal)??0};
       if(e.wf||e.df){if(WETNAME[e.wf])r[e.wf]=g0(e.wet);if(DRYNAME[e.df])r[e.df]=g0(e.dry)}else KINDS.forEach(k=>r[k]=g0(e[k]));return r};
-    try{const a=JSON.parse(localStorage.getItem(EKEY)||'[]');if(Array.isArray(a)){const by={};a.map(cleanEat).filter(Boolean).forEach(r=>{const o=by[r.d];if(!o)by[r.d]=r;else{KINDS.forEach(k=>o[k]+=r[k]);o.snack+=r.snack}});eaten=Object.values(by)}}catch(e){}
+    try{const a=JSON.parse(localStorage.getItem(EKEY)||'[]');if(Array.isArray(a)){const by={};a.map(cleanEat).filter(Boolean).forEach(r=>{const o=by[r.d];if(!o)by[r.d]=r;else{KINDS.forEach(k=>o[k]+=r[k]);o.snack+=r.snack;o.extraKcal=Math.min(9999,o.extraKcal+r.extraKcal)}});eaten=Object.values(by)}}catch(e){}
     function saveEaten(){const c=new Date(Date.now()-KEEP_DAYS*864e5);const cut=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');eaten=eaten.filter(e=>e.d>=cut);try{localStorage.setItem(EKEY,JSON.stringify(eaten))}catch(e){}}
-    const eKcal=e=>KINDS.reduce((a,k)=>a+e[k]*ENERGY[k],0)+e.snack*ENERGY.snack;
+    const eKcal=e=>KINDS.reduce((a,k)=>a+e[k]*ENERGY[k],0)+e.snack*ENERGY.snack+(e.extraKcal||0);
     const nowTime=()=>{const t=new Date();return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')};
     const eatenToday=()=>eaten.some(e=>e.d===today()&&eKcal(e)>=1);
     const todays=()=>eaten.filter(e=>e.d===today());
@@ -321,19 +327,27 @@
       renderEat();
       return r}
     // „Heute schon gefressen“: ein Tagesstand (Summe des Tages), Änderungen wirken sofort.
-    function dayRec(){return todays()[0]||{d:today(),romeo:0,mjamjam:0,fresh:0,fine:0,snack:0}}
+    function dayRec(){return todays()[0]||{d:today(),romeo:0,mjamjam:0,fresh:0,fine:0,snack:0,extraKcal:0}}
     function setDay(k,v){const n=Object.assign({},dayRec(),{[k]:v});eaten=eaten.filter(e=>e.d!==today());eaten.push(cleanEat(n));saveEaten();recalc()}
     function renderEat(){const r=dayRec();
       q('[data-ew]').forEach(x=>x.setAttribute('aria-pressed',String(Math.abs(+x.dataset.q*PACK[x.dataset.ew]-r[x.dataset.ew])<1)));
       q('[data-ed]').forEach(x=>{if(document.activeElement!==x)x.value=r[x.dataset.ed]?r[x.dataset.ed]:''});
       if(document.activeElement!==$('eaSnack'))$('eaSnack').value=r.snack?r.snack:'';
+      if(document.activeElement!==$('eaExtra'))$('eaExtra').value=r.extraKcal||'';
       const k=eKcal(r);$('eaKcal').textContent=k>=1?'Gefressen: ca. '+fmt(k)+' kcal':'Noch nichts gefressen.'}
     q('[data-ew]').forEach(b=>b.addEventListener('click',()=>setDay(b.dataset.ew,Math.round(+b.dataset.q*PACK[b.dataset.ew]))));
     q('[data-ed]').forEach(x=>x.addEventListener('input',()=>setDay(x.dataset.ed,g0(x.value))));
     q('[data-ed0]').forEach(b=>b.addEventListener('click',()=>{q('[data-ed="'+b.dataset.ed0+'"]')[0].value='';setDay(b.dataset.ed0,0)}));
     $('eaSnack').addEventListener('input',e=>setDay('snack',Math.min(80,g0(e.target.value))));
+    const extraError=invalid=>{const el=$('eaExtra');el.setAttribute('aria-invalid',String(invalid));$('eaExtraErr').hidden=!invalid;$('eaExtraErr').textContent=invalid?'Bitte ganze kcal von 0 bis 9999 eingeben. Der letzte gültige Wert bleibt gespeichert.':''};
+    $('eaExtra').addEventListener('input',e=>{
+      if(today()!==shownDay){dayCheck();return}
+      const v=extraValue(e.target.value);extraError(v===null);if(v!==null)setDay('extraKcal',v)
+    });
+    $('eaExtra').addEventListener('blur',()=>{$('eaExtra').value=dayRec().extraKcal||'';$('eaExtra').setAttribute('aria-invalid','false')});
+    $('eaExtra0').addEventListener('click',()=>{$('eaExtra').value='';extraError(false);setDay('extraKcal',0)});
     // Neuer Tag ab Mitternacht: beim Zurückkehren in die App und jede Minute neu berechnen.
-    let shownDay=today();const dayCheck=()=>{if(today()!==shownDay){shownDay=today();recalc()}};
+    let shownDay=today();const dayCheck=()=>{if(today()!==shownDay){shownDay=today();$('eaExtra').value=dayRec().extraKcal||'';extraError(false);recalc()}};
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});setInterval(dayCheck,60000);
     function save(){try{localStorage.setItem('lina-futterplan-v1',JSON.stringify(data))}catch(e){}}
     function recalc(){
